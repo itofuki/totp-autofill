@@ -184,5 +184,11 @@
   },
   "unpin": {
     "message": "Unpin"
+  },
+  "errSecretShort": {
+    "message": "The secret key is too short (16+ characters). Check that it was copied in full."
+  },
+  "errSelector": {
+    "message": "This selector is not valid (e.g. #otp)."
   }
 }

@@ -95,6 +95,8 @@ const editSaveBtn          = document.getElementById("editSaveBtn");
 const editDeleteAccountBtn = document.getElementById("editDeleteAccountBtn");
 const editStatusEl         = document.getElementById("editStatus");
 const editQrBtn            = document.getElementById("editQrBtn");
+const editUrlHint          = document.getElementById("editUrlHint");
+const editSelectorHint     = document.getElementById("editSelectorHint");
 
 const qrOverlay  = document.getElementById("qrOverlay");
 const qrCanvas   = document.getElementById("qrCanvas");
@@ -219,7 +221,7 @@ async function copyCode(state) {
   state.copiedTimer = setTimeout(() => state.card.classList.remove("copied"), 1800);
 }
 
-/** ピン留めのボタン（名前の右。マウスを載せたときに出る。ピン留め中は出したまま） */
+/** ピン留めのボタン（名前の右。留めていないときは薄い線、留めているときは塗りつぶし） */
 function pinButton(acc) {
   const btn = el("button", "card-pin" + (acc.pinned ? " on" : ""));
   const label = t(acc.pinned ? "unpin" : "pin");
@@ -383,8 +385,10 @@ async function currentTabUrl() {
 
 useCurrentTabBtn.addEventListener("click", async () => {
   const url = await currentTabUrl();
-  if (url) editTargetUrlIn.value = url;
-  else showError(t("noCurrentTab"));
+  if (url) {
+    editTargetUrlIn.value = url;
+    runCheck(fieldChecks[1], false);
+  } else showError(t("noCurrentTab"));
 });
 
 // キーの表示・非表示
@@ -406,6 +410,75 @@ editSecretIn.addEventListener("input", () => {
   } catch (_) { /* 保存時にエラーを出す */ }
 });
 
+// ---- 入力のチェック（欄ごとに、説明文の位置へエラーを出す） ----
+
+/** 各欄の中身を確かめて、エラーの文言を返す（問題なければ ""）。onSave のときは空欄も確かめる */
+const fieldChecks = [
+  {
+    input: editSecretIn,
+    hint: editSecretHint,
+    check(onSave) {
+      if (editSecretIn.value.trim() === "") {
+        return onSave && !editAccountIdIn.value ? t("secretRequired") : "";
+      }
+      try { parseSecretInput(editSecretIn.value); return ""; } catch (err) { return err.message; }
+    }
+  },
+  {
+    input: editTargetUrlIn,
+    hint: editUrlHint,
+    check(onSave) {
+      const v = editTargetUrlIn.value.trim();
+      if (v === "") return onSave ? t("urlRequired") : "";
+      try { validateHttpsUrl(v); return ""; } catch (err) { return err.message; }
+    }
+  },
+  {
+    input: editInputSelectorIn,
+    hint: editSelectorHint,
+    check() {
+      const v = editInputSelectorIn.value.trim();
+      if (v === "") return "";
+      try { document.createDocumentFragment().querySelector(v); return ""; } catch (_) { return t("errSelector"); }
+    }
+  }
+];
+
+function setFieldError(field, message) {
+  field.input.setAttribute("aria-invalid", message ? "true" : "false");
+  field.hint.classList.toggle("error", !!message);
+  if (message) field.hint.replaceChildren(icon("alert"), el("span", "", message));
+  else field.hint.textContent = field.hint.dataset.base || "";
+}
+
+function runCheck(field, onSave) {
+  const message = field.check(onSave);
+  setFieldError(field, message);
+  return message;
+}
+
+for (const field of fieldChecks) {
+  // 入力を終えて欄を離れたときに確かめる
+  field.input.addEventListener("change", () => runCheck(field, false));
+  // エラーが出ている欄は、直したらすぐ消す
+  field.input.addEventListener("input", () => {
+    if (field.input.getAttribute("aria-invalid") === "true") runCheck(field, false);
+  });
+}
+
+/** 保存の前に全部の欄を確かめる。問題があれば最初の欄に移って false */
+function checkAllFields() {
+  let first = null;
+  for (const field of fieldChecks) {
+    if (runCheck(field, true) && !first) first = field;
+  }
+  // 詳細設定の中のエラーは、閉じたままだと見えないので開く
+  if (editInputSelectorIn.getAttribute("aria-invalid") === "true") advancedBox.open = true;
+  if (!first) return true;
+  first.input.focus();
+  return false;
+}
+
 function loadEditForm(account) {
   setSecretVisible(false);
   editSecretIn.value = "";
@@ -418,7 +491,7 @@ function loadEditForm(account) {
     editAutofillCheck.checked = account.autofillEnabled !== false;
     editSecretIn.placeholder = t(account.hasSecret ? "secretSavedPlaceholder" : "secretPlaceholder");
     // 保存済みのときは、入力欄の「保存済み」の表示だけで足りるので説明は出さない
-    editSecretHint.textContent = account.hasSecret ? "" : t("secretHint");
+    editSecretHint.dataset.base = account.hasSecret ? "" : t("secretHint");
     editDeleteAccountBtn.hidden = false;
     editQrBtn.hidden = !account.hasSecret;
   } else {
@@ -429,11 +502,19 @@ function loadEditForm(account) {
     editInputSelectorIn.value = "";
     editAutofillCheck.checked = true;
     editSecretIn.placeholder = t("secretPlaceholder");
-    editSecretHint.textContent = t("secretHint");
+    editSecretHint.dataset.base = t("secretHint");
     editDeleteAccountBtn.hidden = true;
     editQrBtn.hidden = true;
-    currentTabUrl().then(url => { if (url && editTargetUrlIn.value === "") editTargetUrlIn.value = url; });
+    currentTabUrl().then(url => {
+      if (url && editTargetUrlIn.value === "") {
+        editTargetUrlIn.value = url;
+        runCheck(fieldChecks[1], false); // https 以外のページなら、ここで知らせる
+      }
+    });
   }
+  editUrlHint.dataset.base = t("urlHint");
+  editSelectorHint.dataset.base = t("selectorHint");
+  for (const field of fieldChecks) setFieldError(field, "");
   // セレクタを指定しているときだけ詳細設定を開いておく
   advancedBox.open = editInputSelectorIn.value !== "";
 }
@@ -450,20 +531,8 @@ editSaveBtn.addEventListener("click", async () => {
     const autofillEnabled = editAutofillCheck.checked;
     const rawSecret       = editSecretIn.value;
 
-    if (!targetUrl) {
-      showError(t("urlRequired"));
-      return;
-    }
-
-    let originPermission;
-    try {
-      originPermission = createOriginPermission(targetUrl);
-      const parsed = parseSecretInput(rawSecret);
-      if (!parsed && !id) throw new Error(t("secretRequired"));
-    } catch (err) {
-      showError(err.message);
-      return;
-    }
+    if (!checkAllFields()) return;
+    const originPermission = createOriginPermission(targetUrl);
 
     // サイトの権限は、ボタンを押した直後（ユーザーの操作の中）で求める
     const granted = await chrome.permissions.request({ origins: [originPermission] });

@@ -134,7 +134,7 @@
 
     .card-title { flex: 1; min-width: 0; }
     .card-name { display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 700; min-width: 0; height: 20px; }
-    .card-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-name span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-pin {
       flex: none;
       width: 22px;
@@ -143,14 +143,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #9aa0ad;
-      opacity: 0;
-      transition: opacity .12s, background .12s, color .12s;
+      color: #c2c7d3;
+      transition: background .12s, color .12s;
     }
     .card-pin .icon { width: 14px; height: 14px; }
-    .card:hover .card-pin, .card-pin:focus-visible { opacity: 1; }
-    .card-pin:hover { background: var(--accent-soft); color: var(--brand); }
-    .card-pin.on { opacity: 1; color: var(--brand); }
+    .card:hover .card-pin { color: #8d93a3; }
+    .card-pin:hover { background: var(--accent-soft); color: var(--brand) !important; }
+    .card-pin.on { color: var(--brand); }
     .card-pin.on svg { fill: currentColor; }
     .card-host { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -246,6 +245,10 @@
     }
     .hint { margin-top: 4px; font-size: 11px; color: var(--muted); line-height: 1.45; }
     .hint:empty { display: none; }
+    .hint.error { color: var(--danger); display: flex; align-items: flex-start; gap: 4px; }
+    .hint.error .icon { width: 13px; height: 13px; flex: none; margin-top: 1px; }
+    input[aria-invalid="true"], input[aria-invalid="true"]:focus { border-color: var(--danger); }
+    input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(220,38,38,.14); }
 
     /* 自動入力のスイッチ */
     .switch-row {
@@ -420,7 +423,7 @@
           <input type="url" id="editTargetUrl" placeholder="https://example.com/verify" spellcheck="false">
           <button id="useCurrentTabBtn" class="icon-btn" type="button" data-i18n-title="useCurrentTab"><span data-icon="crosshair"></span></button>
         </div>
-        <p class="hint" data-i18n="urlHint"></p>
+        <p class="hint" id="editUrlHint"></p>
       </div>
 
       <label class="switch-row" for="editAutofillEnabled">
@@ -433,7 +436,7 @@
         <div class="field">
           <label for="editInputSelector" data-i18n="labelSelector"></label>
           <input type="text" id="editInputSelector" spellcheck="false" placeholder="#otp">
-          <p class="hint" data-i18n="selectorHint"></p>
+          <p class="hint" id="editSelectorHint"></p>
         </div>
       </details>
 

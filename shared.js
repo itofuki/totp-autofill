@@ -79,6 +79,8 @@ function parseSecretInput(raw) {
   if (!/^[A-Z2-7]+$/.test(normalized)) {
     throw new Error(t("errBase32"));
   }
+  // TOTP のキーは 80 ビット（Base32 で 16 文字）以上。短いものは写し間違いのことが多い
+  if (normalized.length < 16) throw new Error(t("errSecretShort"));
   return { secret: normalized, label };
 }
 
