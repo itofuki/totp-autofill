@@ -14,20 +14,12 @@ const ICON_PATHS = {
   checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
   qr: '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
   key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
-  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
   crosshair: '<circle cx="12" cy="12" r="10"/><path d="M22 12h-4"/><path d="M6 12H2"/><path d="M12 6V2"/><path d="M12 22v-4"/>',
   eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
   eyeOff: '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/>',
-  zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
-  zapOff: '<path d="M12.41 6.75 13 2l-2.43 2.92"/><path d="M18.57 12.91 21 10h-5.34"/><path d="M8 8 3 14h9l-1 8 5-6"/><path d="m2 2 20 20"/>',
-  sliders: '<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
-  code: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
-  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-  smartphone: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
 };
 
@@ -237,9 +229,7 @@ function buildCard(acc, remaining) {
   const title = el("div", "card-title");
   title.append(el("div", "card-name", acc.name || acc.id));
   if (acc.host) {
-    const host = el("div", "card-host");
-    host.append(icon(acc.autofillEnabled ? "zap" : "globe"), el("span", "", acc.host));
-    title.append(host);
+    title.append(el("div", "card-host", acc.host));
   }
   head.append(avatar(acc.name), title);
 
@@ -361,10 +351,9 @@ async function renderSettingsAccountList() {
     const row = el("button", "row");
     row.title = t("edit");
     const text = el("div", "row-text");
-    text.append(el("div", "row-name", acc.name || acc.targetUrl || acc.id));
-    const sub = el("div", "row-sub" + (acc.autofillEnabled ? "" : " off"));
-    sub.append(icon(acc.autofillEnabled ? "zap" : "zapOff"), el("span", "", hostOf(acc.targetUrl) || acc.targetUrl || ""));
-    text.append(sub);
+    const name = el("div", "row-name", acc.name || acc.targetUrl || acc.id);
+    if (!acc.autofillEnabled) name.append(el("span", "off-tag", t("autofillOff")));
+    text.replaceChildren(name, el("div", "row-sub", hostOf(acc.targetUrl) || acc.targetUrl || ""));
     const chev = icon("chevronRight");
     chev.classList.add("chev");
     row.append(avatar(acc.name), text, chev);

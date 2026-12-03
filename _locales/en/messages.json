@@ -181,5 +181,8 @@
   },
   "advanced": {
     "message": "Advanced"
+  },
+  "autofillOff": {
+    "message": "Autofill off"
   }
 }

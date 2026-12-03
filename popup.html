@@ -133,8 +133,7 @@
     .card-head { display: flex; align-items: center; gap: 10px; }
     .card-title { flex: 1; min-width: 0; }
     .card-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-host { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
-    .card-host .icon { width: 12px; height: 12px; }
+    .card-host { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .card-body { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-left: 44px; }
     .code {
@@ -191,9 +190,8 @@
     .row:hover { border-color: #c6cdea; background: #fbfcff; }
     .row .row-text { flex: 1; min-width: 0; }
     .row .row-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .row .row-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; margin-top: 1px; }
-    .row .row-sub .icon { width: 12px; height: 12px; }
-    .row .row-sub.off { color: #9aa0ad; }
+    .row .row-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .row .off-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #eceef3; color: #6b7182; font-size: 10px; font-weight: 600; line-height: 16px; vertical-align: 1px; }
     .row .chev { color: #a3a9b8; }
     #settingsAccountList { margin-bottom: 10px; }
     .muted-note { color: var(--muted); text-align: center; padding: 18px 0 12px; }
@@ -201,15 +199,12 @@
     /* ---- Form ---- */
     .form { display: flex; flex-direction: column; gap: 14px; }
     .field label, .field-label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      display: block;
       font-size: 12px;
       font-weight: 700;
       color: #3a3f50;
       margin-bottom: 5px;
     }
-    .field label .icon, .field-label .icon { width: 15px; height: 15px; color: var(--brand); }
 
     .input-wrap { position: relative; display: flex; align-items: center; }
     .input-wrap > input { padding-right: 40px !important; }
@@ -247,7 +242,6 @@
       cursor: pointer;
       font-weight: 600;
     }
-    .switch-row .icon { color: var(--brand); }
     .switch-row .switch-text { flex: 1; }
     .switch { appearance: none; -webkit-appearance: none; width: 36px; height: 20px; border-radius: 999px; background: #cfd4e1; position: relative; cursor: pointer; transition: background .15s; flex: none; }
     .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s; }
@@ -267,7 +261,6 @@
       color: #3a3f50;
     }
     .advanced summary::-webkit-details-marker { display: none; }
-    .advanced summary .icon:first-child { color: var(--brand); }
     .advanced summary .grow { flex: 1; }
     .advanced summary .chev { color: #a3a9b8; transition: transform .15s; }
     .advanced[open] summary .chev { transform: rotate(180deg); }
@@ -338,9 +331,8 @@
       align-items: center;
     }
     .qr-head { display: flex; align-items: center; gap: 8px; width: 100%; font-weight: 700; font-size: 13px; }
-    .qr-head > .icon { color: var(--brand); }
     .qr-head span { flex: 1; }
-    .qr-account { width: 100%; color: var(--muted); font-size: 12px; margin: 2px 0 8px 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qr-account { width: 100%; color: var(--muted); font-size: 12px; margin: 0 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #qrCanvas { image-rendering: pixelated; display: block; border-radius: 6px; }
     #qrError { font-size: 12px; color: var(--danger); text-align: center; padding: 16px 0; }
     .qr-warn { display: flex; gap: 6px; align-items: flex-start; font-size: 11px; line-height: 1.5; color: #8a5a00; background: #fff6e0; border-radius: 8px; padding: 7px 9px; margin-top: 10px; width: 100%; }
@@ -389,7 +381,7 @@
 
     <div class="form">
       <div class="field">
-        <label for="editSecret"><span data-icon="key"></span><span data-i18n="labelSecret"></span></label>
+        <label for="editSecret" data-i18n="labelSecret"></label>
         <div class="input-wrap">
           <input type="password" id="editSecret" autocomplete="off" spellcheck="false">
           <button id="toggleSecretBtn" class="icon-btn" type="button" data-i18n-title="showSecret"><span data-icon="eye"></span></button>
@@ -398,12 +390,12 @@
       </div>
 
       <div class="field">
-        <label for="editName"><span data-icon="user"></span><span data-i18n="labelName"></span></label>
+        <label for="editName" data-i18n="labelName"></label>
         <input type="text" id="editName" data-i18n-placeholder="placeholderName">
       </div>
 
       <div class="field">
-        <label for="editTargetUrl"><span data-icon="globe"></span><span data-i18n="labelUrl"></span></label>
+        <label for="editTargetUrl" data-i18n="labelUrl"></label>
         <div class="input-wrap">
           <input type="url" id="editTargetUrl" placeholder="https://example.com/verify" spellcheck="false">
           <button id="useCurrentTabBtn" class="icon-btn" type="button" data-i18n-title="useCurrentTab"><span data-icon="crosshair"></span></button>
@@ -412,15 +404,14 @@
       </div>
 
       <label class="switch-row" for="editAutofillEnabled">
-        <span data-icon="zap"></span>
         <span class="switch-text" data-i18n="autofillEnabled"></span>
         <input type="checkbox" id="editAutofillEnabled" class="switch">
       </label>
 
       <details class="advanced" id="advancedBox">
-        <summary><span data-icon="sliders"></span><span class="grow" data-i18n="advanced"></span><span data-icon="chevronDown" class="chev"></span></summary>
+        <summary><span class="grow" data-i18n="advanced"></span><span data-icon="chevronDown" class="chev"></span></summary>
         <div class="field">
-          <label for="editInputSelector"><span data-icon="code"></span><span data-i18n="labelSelector"></span></label>
+          <label for="editInputSelector" data-i18n="labelSelector"></label>
           <input type="text" id="editInputSelector" spellcheck="false" placeholder="#otp">
           <p class="hint" data-i18n="selectorHint"></p>
         </div>
@@ -429,8 +420,8 @@
       <div id="editStatus" class="status" role="alert"></div>
 
       <div class="form-actions">
-        <button id="editSaveBtn" class="btn primary block"><span data-icon="check"></span><span data-i18n="save"></span></button>
-        <button id="editDeleteAccountBtn" class="btn danger-text block" hidden><span data-icon="trash"></span><span data-i18n="deleteAccount"></span></button>
+        <button id="editSaveBtn" class="btn primary block" data-i18n="save"></button>
+        <button id="editDeleteAccountBtn" class="btn danger-text block" hidden data-i18n="deleteAccount"></button>
       </div>
     </div>
   </section>
@@ -439,7 +430,6 @@
   <div id="qrOverlay" hidden>
     <div class="qr-modal" role="dialog" aria-labelledby="qrTitle">
       <div class="qr-head">
-        <span data-icon="smartphone"></span>
         <span id="qrTitle" data-i18n="qrModalTitle"></span>
         <button id="qrCloseBtn" class="icon-btn" data-i18n-title="close"><span data-icon="x"></span></button>
       </div>

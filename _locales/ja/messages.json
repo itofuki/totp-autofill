@@ -181,5 +181,8 @@
   },
   "advanced": {
     "message": "詳細設定"
+  },
+  "autofillOff": {
+    "message": "自動入力オフ"
   }
 }
