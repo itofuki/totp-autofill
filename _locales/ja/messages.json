@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "TOTP Autofill"
+    "message": "TOTP Autofill - 2段階認証コードを自動入力"
   },
   "extDescription": {
     "message": "ワンタイムパスワード（TOTP）を表示し、指定したログインページの入力欄に自動で入力します。キーはこの端末の中だけに保存します。"
@@ -190,5 +190,9 @@
   },
   "errSelector": {
     "message": "セレクタの書き方が正しくありません（例: #otp）。"
+  },
+  "brandName": {
+    "message": "TOTP Autofill",
+    "description": "Short name shown in the popup header"
   }
 }

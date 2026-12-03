@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "TOTP Autofill"
+    "message": "TOTP Autofill - 2FA Code Filler"
   },
   "extDescription": {
     "message": "Shows your one-time passwords (TOTP) and fills them into the sign-in page you choose. Keys stay on this device."
@@ -190,5 +190,9 @@
   },
   "errSelector": {
     "message": "This selector is not valid (e.g. #otp)."
+  },
+  "brandName": {
+    "message": "TOTP Autofill",
+    "description": "Short name shown in the popup header"
   }
 }
