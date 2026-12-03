@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOTP Autofill プライバシーポリシー</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.8; color: #1a1a1a; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 18px; margin-top: 32px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  li { margin: 4px 0; }
+  .date { color: #666; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>TOTP Autofill プライバシーポリシー</h1>
+<p class="date">制定日: 2026年12月3日</p>
+
+<p>Chrome 拡張機能「TOTP Autofill」（以下「本拡張機能」）は、利用者の情報を次のとおり取り扱います。</p>
+
+<h2>1. 本拡張機能が扱う情報</h2>
+<ul>
+  <li>利用者が登録した TOTP シークレットキー（ワンタイムパスワードを作るためのキー）</li>
+  <li>利用者が登録したアカウント名、自動入力の対象 URL、入力欄のセレクタ、自動入力の有効・無効の設定</li>
+</ul>
+
+<h2>2. 情報の保存場所</h2>
+<p>これらの情報は、利用者の端末の Chrome の中（chrome.storage.local）にだけ保存します。開発者のサーバーやその他の外部のサーバーには保存しません。</p>
+
+<h2>3. 外部への送信</h2>
+<p>本拡張機能は、外部への通信を一切行いません。登録した情報やワンタイムパスワードを、開発者や第三者に送信・販売・共有することはありません。広告や利用状況の分析のための情報も集めません。</p>
+
+<h2>4. 情報の使いみち</h2>
+<p>登録した情報は、ワンタイムパスワードを作って拡張機能の画面に表示すること、および利用者が指定したページの入力欄にワンタイムパスワードを入力することにだけ使います。</p>
+
+<h2>5. ウェブページへのアクセス</h2>
+<p>本拡張機能は、利用者が登録して許可したサイトのページでだけ動き、指定された入力欄にワンタイムパスワードを入力します。ページの内容を読み取って保存したり、送信したりすることはありません。フォームの送信も行いません。</p>
+
+<h2>6. 情報の削除</h2>
+<p>拡張機能の設定画面でアカウントを削除するか、本拡張機能を Chrome から削除すると、保存した情報は端末から削除されます。</p>
+
+<h2>7. 利用上の注意</h2>
+<p>シークレットキーを端末に保存するため、2段階認証の安全性が下がる場合があります。共用の端末では使わないでください。利用先のサービスの規約に反しない範囲で使ってください。</p>
+
+<h2>8. 変更</h2>
+<p>このポリシーを変更するときは、このページで知らせます。</p>
+
+<h2>9. お問い合わせ</h2>
+<p>ご質問・不具合の報告は、GitHub の <a href="https://github.com/itofuki/totp-autofill/issues">Issues</a> からお送りください。</p>
+<p>本拡張機能のソースコードは <a href="https://github.com/itofuki/totp-autofill">https://github.com/itofuki/totp-autofill</a> で公開しています。</p>
+</body>
+</html>

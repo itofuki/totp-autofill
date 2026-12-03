@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOTP Autofill</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      color: #1a1a1a;
+      background: #fff;
+      width: 320px;
+      min-height: 360px;
+    }
+
+    .view { padding: 16px 16px 14px; }
+
+    /* ---- Header ---- */
+    .view-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    h1 { font-size: 15px; font-weight: 700; color: #111; }
+    h2 { font-size: 14px; font-weight: 700; color: #111; }
+
+    /* ---- Code list (code view) ---- */
+    #accountList {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .account-card {
+      background: #f0f4ff;
+      border: 1px solid #c5d3f0;
+      border-radius: 8px;
+      padding: 10px 12px 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+      position: relative;
+    }
+
+    .account-card:hover { background: #e3ecff; }
+
+    .account-card.copied {
+      background: #e6f4ea;
+      border-color: #a8d5a2;
+    }
+
+    .account-name {
+      font-size: 11px;
+      color: #556;
+      margin-bottom: 4px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-right: 28px;
+    }
+
+    /* QR icon button: QR pattern drawn as SVG, on a soft badge */
+    .card-qr-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #eef2fb, #dde6f7);
+      box-shadow: 0 1px 2px rgba(44, 62, 138, 0.18), inset 0 0 0 1px rgba(44, 62, 138, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .card-qr-btn:hover {
+      background: linear-gradient(145deg, #e3eaff, #cfdcf7);
+      box-shadow: 0 2px 5px rgba(44, 62, 138, 0.28), inset 0 0 0 1px rgba(44, 62, 138, 0.12);
+    }
+
+    .card-qr-btn:active { transform: scale(0.9); }
+
+    .card-qr-btn svg { display: block; }
+
+    .account-code {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: #2c3e8a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .account-code.error-code {
+      font-size: 13px;
+      font-weight: normal;
+      letter-spacing: 0;
+      color: #b71c1c;
+    }
+
+    .copied-label {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #2a7a2a;
+      background: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #a8d5a2;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      height: 3px;
+      background: #dce4f7;
+      border-radius: 2px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #4a90e2;
+      border-radius: 2px;
+      transition: width 1s linear;
+    }
+
+    .progress-bar.warning { background: #c0392b; }
+
+    #remaining {
+      font-size: 11px;
+      color: #778;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    #remaining.warning { color: #c0392b; font-weight: 600; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 24px 0 16px;
+      color: #778;
+      font-size: 13px;
+    }
+
+    /* ---- Buttons ---- */
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      padding: 7px 12px;
+      cursor: pointer;
+      background: #f5f5f5;
+    }
+
+    button:hover:not(:disabled) { background: #e8e8e8; }
+    button:disabled { opacity: 0.5; cursor: default; }
+
+    .btn-primary {
+      background: #4a90e2;
+      color: #fff;
+      border-color: #357abd;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: #357abd; }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      padding: 4px 6px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 4px;
+      color: #555;
+    }
+
+    .btn-icon:hover { background: #e8e8e8; }
+
+    /* Back / close icon buttons rendered as inline SVG */
+    .icon-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      color: #5a6472;
+      border-radius: 8px;
+      transition: background 0.15s, color 0.15s, transform 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: #eef1f6;
+      color: #2c3e8a;
+    }
+
+    .icon-btn:active { transform: scale(0.92); }
+
+    .icon-btn svg { display: block; }
+
+    #toSettingsBtn:hover svg path { fill: #2c3e8a; }
+
+    .btn-danger {
+      background: #fff;
+      color: #b71c1c;
+      border-color: #e57373;
+      width: 100%;
+    }
+
+    .btn-danger:hover:not(:disabled) { background: #fdecea; }
+
+    .btn-full { width: 100%; }
+
+    .btn-outline {
+      background: #fff;
+      color: #4a90e2;
+      border-color: #4a90e2;
+      width: 100%;
+    }
+
+    .btn-outline:hover:not(:disabled) { background: #f0f4ff; }
+
+    /* ---- Account list in settings ---- */
+    #settingsAccountList {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .settings-account-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8f8f8;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .settings-account-name {
+      flex: 1;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---- Form (account edit view) ---- */
+    .field { margin-bottom: 12px; }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 11px;
+      margin-bottom: 3px;
+      color: #444;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    input[type="url"] {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    input:focus {
+      outline: 2px solid #4a90e2;
+      outline-offset: 1px;
+      border-color: #4a90e2;
+    }
+
+    .hint {
+      margin-top: 3px;
+      font-size: 11px;
+      color: #777;
+      line-height: 1.4;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .checkbox-row input[type="checkbox"] { width: 14px; height: 14px; cursor: pointer; }
+
+    .checkbox-row label {
+      margin: 0;
+      font-weight: normal;
+      font-size: 13px;
+      color: #1a1a1a;
+      cursor: pointer;
+    }
+
+    .form-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* ---- Status ---- */
+    .status {
+      margin-top: 8px;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 4px;
+    }
+
+    .status.success { background: #eaf6ea; color: #2a7a2a; border: 1px solid #b5dfb5; }
+    .status.error   { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6c2; }
+    .status:empty   { display: none; }
+
+    #codeError {
+      font-size: 12px;
+      color: #b71c1c;
+      background: #fdecea;
+      border: 1px solid #f5c6c2;
+      border-radius: 4px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+    }
+
+    /* ---- QR modal ---- */
+    #qrOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 40, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      padding: 16px;
+      cursor: pointer;
+    }
+
+    #qrOverlay[hidden] { display: none; }
+
+    .qr-modal {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.25);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    #qrCanvas {
+      image-rendering: pixelated;
+      border-radius: 4px;
+      display: block;
+    }
+
+    #qrError {
+      font-size: 12px;
+      color: #b71c1c;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== Code view ===== -->
+  <section id="codeView" class="view">
+    <div class="view-header">
+      <h1>TOTP Autofill</h1>
+      <button id="toSettingsBtn" class="btn-icon icon-btn" title="設定">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="#5a6472">
+          <path d="M19.4 13a7.97 7.97 0 0 0 0-2l2.04-1.58a.5.5 0 0 0 .12-.64l-1.93-3.34a.5.5 0 0 0-.6-.22l-2.39.96a7.96 7.96 0 0 0-1.73-1l-.36-2.54a.5.5 0 0 0-.5-.43h-3.86a.5.5 0 0 0-.5.43l-.36 2.54c-.63.25-1.22.59-1.73 1l-2.39-.96a.5.5 0 0 0-.6.22L2.44 8.78a.5.5 0 0 0 .12.64L4.6 11a7.97 7.97 0 0 0 0 2l-2.04 1.58a.5.5 0 0 0-.12.64l1.93 3.34c.14.24.38.32.6.22l2.39-.96c.51.41 1.1.75 1.73 1l.36 2.54c.05.25.26.43.5.43h3.86c.24 0 .45-.18.5-.43l.36-2.54c.63-.25 1.22-.59 1.73-1l2.39.96c.22.1.46.02.6-.22l1.93-3.34a.5.5 0 0 0-.12-.64L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div id="codeError" hidden role="alert"></div>
+
+    <div id="accountList"></div>
+
+    <div id="remaining">-- 秒</div>
+  </section>
+
+  <!-- ===== Settings: account list view ===== -->
+  <section id="settingsView" class="view" hidden>
+    <div class="view-header">
+      <h2>設定</h2>
+      <button id="backFromSettingsBtn" class="btn-icon icon-btn" title="戻る">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div id="settingsAccountList"></div>
+
+    <button id="addAccountBtn" class="btn-primary btn-full">＋ アカウントを追加</button>
+
+    <div id="settingsStatus" class="status" role="alert"></div>
+  </section>
+
+  <!-- ===== Settings: account edit form ===== -->
+  <section id="accountEditView" class="view" hidden>
+    <div class="view-header">
+      <h2 id="editViewTitle">アカウントを追加</h2>
+      <button id="backFromEditBtn" class="btn-icon icon-btn" title="戻る">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+      </button>
+    </div>
+
+    <input type="hidden" id="editAccountId">
+
+    <div class="field">
+      <label for="editName">アカウント名</label>
+      <input type="text" id="editName" placeholder="例: LMS">
+    </div>
+
+    <div class="field">
+      <label for="editSecret">TOTPシークレットキー</label>
+      <input type="password" id="editSecret" autocomplete="off" spellcheck="false" placeholder="Base32形式のキー、または otpauth://...">
+      <p class="hint" id="editSecretHint"></p>
+    </div>
+
+    <div class="field">
+      <label for="editTargetUrl">自動入力対象URL</label>
+      <input type="url" id="editTargetUrl" placeholder="https://example.com/mfa">
+      <p class="hint">httpsのURLのみ登録できます。</p>
+    </div>
+
+    <div class="field">
+      <label for="editInputSelector">入力欄セレクタ</label>
+      <input type="text" id="editInputSelector" placeholder="#id_verificationcode">
+      <p class="hint">CSSセレクタ形式（例: #id_verificationcode）</p>
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="editAutofillEnabled">
+      <label for="editAutofillEnabled">自動入力を有効にする</label>
+    </div>
+
+    <div class="form-btn-group">
+      <button id="editSaveBtn" class="btn-primary btn-full">保存</button>
+      <button id="editDeleteAccountBtn" class="btn-danger" hidden>このアカウントを削除</button>
+    </div>
+
+    <div id="editStatus" class="status" role="alert"></div>
+  </section>
+
+  <!-- ===== QR code modal (overlay) ===== -->
+  <div id="qrOverlay" hidden>
+    <div class="qr-modal">
+      <canvas id="qrCanvas"></canvas>
+      <p id="qrError" hidden></p>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
