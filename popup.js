@@ -219,6 +219,22 @@ async function copyCode(state) {
   state.copiedTimer = setTimeout(() => state.card.classList.remove("copied"), 1800);
 }
 
+/** ピン留めのボタン（名前の右。マウスを載せたときに出る。ピン留め中は出したまま） */
+function pinButton(acc) {
+  const btn = el("button", "card-pin" + (acc.pinned ? " on" : ""));
+  const label = t(acc.pinned ? "unpin" : "pin");
+  btn.title = label;
+  btn.setAttribute("aria-label", label);
+  btn.setAttribute("aria-pressed", String(!!acc.pinned));
+  btn.append(icon("pin"));
+  btn.addEventListener("click", async (e) => {
+    e.stopPropagation(); // カードのコピーにしない
+    await chrome.runtime.sendMessage({ type: "SET_PINNED", id: acc.id, pinned: !acc.pinned });
+    refreshCodes();
+  });
+  return btn;
+}
+
 /** 1 行のカード: サイトのアイコン・名前とサイト名・コード・残り時間 */
 function buildCard(acc, remaining) {
   const card = el("div", "card");
@@ -226,12 +242,7 @@ function buildCard(acc, remaining) {
 
   const title = el("div", "card-title");
   const name = el("div", "card-name");
-  if (acc.pinned) {
-    const pin = icon("pin");
-    pin.classList.add("pin-mark");
-    name.append(pin);
-  }
-  name.append(el("span", "", acc.name || acc.id));
+  name.append(el("span", "", acc.name || acc.id), pinButton(acc));
   title.append(name);
   if (acc.host) title.append(el("div", "card-host", acc.host));
   card.append(siteIcon(acc.targetUrl), title);
@@ -345,24 +356,9 @@ async function renderSettingsAccountList() {
     const name = el("div", "row-name", acc.name || acc.targetUrl || acc.id);
     if (!acc.autofillEnabled) name.append(el("span", "off-tag", t("autofillOff")));
     text.replaceChildren(name, el("div", "row-sub", hostOf(acc.targetUrl) || acc.targetUrl || ""));
-    const pinBtn = el("span", "icon-btn pin-btn" + (acc.pinned ? " on" : ""));
-    pinBtn.setAttribute("role", "button");
-    pinBtn.tabIndex = 0;
-    const pinLabel = t(acc.pinned ? "unpin" : "pin");
-    pinBtn.title = pinLabel;
-    pinBtn.setAttribute("aria-label", pinLabel);
-    pinBtn.setAttribute("aria-pressed", String(!!acc.pinned));
-    pinBtn.append(icon("pin"));
-    const togglePin = async (e) => {
-      e.stopPropagation();
-      await chrome.runtime.sendMessage({ type: "SET_PINNED", id: acc.id, pinned: !acc.pinned });
-      renderSettingsAccountList();
-    };
-    pinBtn.addEventListener("click", togglePin);
-    pinBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePin(e); } });
     const chev = icon("chevronRight");
     chev.classList.add("chev");
-    row.append(siteIcon(acc.targetUrl), text, pinBtn, chev);
+    row.append(siteIcon(acc.targetUrl), text, chev);
     row.addEventListener("click", () => showAccountEditView(acc));
     return row;
   }));

@@ -69,12 +69,11 @@ totp_autofill_extension/
 
 - アカウントごとに1行で、サイトのアイコン（Chrome が覚えているファビコン。開いたことのないサイトは標準のアイコン）・アカウント名とサイト名・6桁コード・残り秒数のリング（残り5秒以下でオレンジ色）を表示。9件ほどまでスクロールなしで表示できる
 - カードを押すとコードをコピー
-- ピン留めしたアカウントは、ピンの印を付けていちばん上に表示
+- カードにマウスを載せると名前の右にピンのボタンが出て、押すとピン留め（いちばん上に表示）。ピン留め中は塗りつぶしたピンが出たままで、押すと解除
 
 ### 設定画面
 
 - 登録したアカウントの一覧（押すと編集。自動入力をオフにしたアカウントには「自動入力オフ」と表示）と「＋ アカウントを追加」
-- 各行のピンのボタンでピン留め・解除
 - 編集画面: シークレットキー（目のボタンで表示・非表示。保存済みの場合は変更するときだけ入力）・アカウント名・自動入力するページのURL（照準のボタンで今開いているページのURLを入れる）・自動入力のスイッチ・詳細設定（入力欄セレクタ）・保存・削除。ポップアップの高さ（最大600px）に収まり、スクロールせずに使える
 - 編集画面の右上のQRボタン: スマホの認証アプリ（Google Authenticator など）に移すためのQRコードを表示。外側か × で閉じる
 
@@ -119,7 +118,7 @@ totp_autofill_extension/
 
 - **Add an account**: open the page where you enter the verification code, click the extension icon → gear → "+ Add account". Paste the Base32 secret key or the `otpauth://totp/...` URI from the setup QR code. The current tab's URL is filled in for you. Leave the input field selector blank to detect the code field automatically.
 - **Autofill**: on the registered page, the current code is filled in right away and refreshed each time it changes, as long as you have not edited it. The form is never submitted for you.
-- **Popup**: shows each account's code and the seconds left. Click a card to copy the code, or the QR button to move the key to an authenticator app on your phone.
+- **Popup**: shows each account's code and the seconds left. Click a card to copy the code. Hover a card and click the pin to keep it at the top. The QR button on the edit screen moves the key to an authenticator app on your phone.
 - **Privacy**: keys are stored only in `chrome.storage.local` on your device. The extension makes no network requests. Only the service worker reads the keys; content scripts receive just the current code for their page.
 - **Limits**: 6-digit, 30-second, SHA1 TOTP only; https pages only.
 - **Caution**: storing keys in the browser can weaken two-step verification. Do not use it on shared computers.
