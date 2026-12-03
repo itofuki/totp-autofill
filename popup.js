@@ -2,7 +2,6 @@
 
 const STEP = TOTP_STEP; // shared.js
 const WARN_SECONDS = 5;  // 残りがこれ以下で色を変える
-const SWITCH_WAIT = 1;   // 残りがこれ以下（秒）でコピーしたときは、次のコードを待ってコピーする
 
 // ---- アイコン（線で描く SVG。24×24） ----
 
@@ -214,12 +213,6 @@ function setCode(codeEl, code) {
 }
 
 async function copyCode(state) {
-  // 切り替わる直前（残り 1 秒以下）は、次のコードに変わるのを待ってからコピーする
-  const remaining = totpRemaining();
-  if (remaining <= SWITCH_WAIT) {
-    await new Promise(r => setTimeout(r, remaining * 1000 + 150));
-    await refreshCodes();
-  }
   if (!state.currentCode) return;
   try {
     await navigator.clipboard.writeText(state.currentCode);

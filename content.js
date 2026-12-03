@@ -1,8 +1,8 @@
 "use strict";
 
 // 対象ページの入力欄にワンタイムパスワードを入れる。送信はしない。
-//   - すぐに今のコードを入れる。ただし切り替わる直前（残り 1 秒以下）なら、次のコードを待って入れる
-//   - 入力欄の値が入れたときのままなら、コードが切り替わるたびに新しいコードに入れ替える
+//   - すぐに今のコードを入れる。入力欄の値が入れたときのままなら、
+//     コードが切り替わるたびに新しいコードに入れ替える（残りが少なくても待たない）
 //   - 入力欄が出てくるまでページの変化を見張るが、しばらく出てこなければやめる
 
 (function () {
@@ -10,7 +10,6 @@
   window.__totpAutofillLoaded = true;
 
   const WATCH_TIMEOUT_MS = 15000; // 入力欄を待つ時間
-  const SWITCH_WAIT = 1;          // 残りがこれ以下（秒）なら、次のコードを待って入れる
   const MAX_REFRESHES = 20;       // 入れ替える回数の上限（約 10 分）
 
   let observer = null;
@@ -96,7 +95,7 @@
     if (done || busy) return;
     busy = true;
     try {
-      let totp = await getTotp();
+      const totp = await getTotp();
       if (!totp) {
         // このページは対象外か、キーが未設定。見張る必要もない
         done = true;
@@ -109,14 +108,6 @@
       done = true;
       stopWatching();
       if (input.value !== "") return; // 入力済みなら上書きしない
-
-      // 切り替わる直前なら、次のコードに変わるまで待つ（最大 1 秒ほど）
-      if (totp.remaining <= SWITCH_WAIT) {
-        await new Promise(r => setTimeout(r, totp.remaining * 1000 + 150));
-        if (input.value !== "") return;
-        totp = await getTotp();
-        if (!totp) return;
-      }
 
       input.focus();
       setValue(input, totp.code);
