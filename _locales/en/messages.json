@@ -6,13 +6,10 @@
     "message": "Shows your one-time passwords (TOTP) and fills them into the sign-in page you choose. Keys stay on this device."
   },
   "settings": {
-    "message": "Settings"
+    "message": "Accounts"
   },
   "back": {
     "message": "Back"
-  },
-  "addAccountButton": {
-    "message": "+ Add account"
   },
   "addAccountTitle": {
     "message": "Add account"
@@ -33,7 +30,7 @@
     "message": "Base32 key or otpauth://..."
   },
   "secretHint": {
-    "message": "Paste the key shown when you set up two-step verification (Base32), or the content of its QR code (otpauth://totp/...)."
+    "message": "Paste the key shown when you set up two-step verification (Base32), or the content of its QR code (otpauth://totp/...). Pasting an otpauth:// URI also fills in the account name."
   },
   "secretSavedPlaceholder": {
     "message": "Saved (enter only to change)"
@@ -45,7 +42,7 @@
     "message": "Page to autofill (URL)"
   },
   "urlHint": {
-    "message": "The URL of the page where you enter the verification code (https only). The current tab's URL is filled in for you."
+    "message": "The page where you enter the verification code (https only). The current tab's URL is filled in for you."
   },
   "labelSelector": {
     "message": "Input field selector (optional)"
@@ -66,7 +63,7 @@
     "message": "Click to copy the code"
   },
   "qrTitle": {
-    "message": "Show QR code (to add it to an authenticator app on your phone)"
+    "message": "Show QR code (add to your phone)"
   },
   "copied": {
     "message": "Copied!"
@@ -74,23 +71,8 @@
   "error": {
     "message": "Error"
   },
-  "emptyAccounts1": {
-    "message": "No accounts yet."
-  },
-  "emptyAccounts2": {
-    "message": "Add one from Settings (top right)."
-  },
   "noAccounts": {
     "message": "No accounts."
-  },
-  "remaining": {
-    "message": "$SEC$ s left",
-    "placeholders": {
-      "sec": {
-        "content": "$1",
-        "example": "25"
-      }
-    }
   },
   "commError": {
     "message": "Could not talk to the extension."
@@ -166,5 +148,38 @@
   },
   "errBase32": {
     "message": "The secret key has invalid characters (Base32: A-Z, 2-7)."
+  },
+  "emptyTitle": {
+    "message": "No accounts yet"
+  },
+  "emptyBody": {
+    "message": "Open the page where you enter the verification code, then add an account."
+  },
+  "copy": {
+    "message": "Copy code"
+  },
+  "qrModalTitle": {
+    "message": "Scan with your authenticator app"
+  },
+  "qrWarning": {
+    "message": "This QR code contains your secret key. Do not show it to others or take photos of it."
+  },
+  "close": {
+    "message": "Close"
+  },
+  "showSecret": {
+    "message": "Show key"
+  },
+  "hideSecret": {
+    "message": "Hide key"
+  },
+  "useCurrentTab": {
+    "message": "Use the current tab's URL"
+  },
+  "noCurrentTab": {
+    "message": "Could not get the current tab's URL (open the extension on an https page)."
+  },
+  "advanced": {
+    "message": "Advanced"
   }
 }

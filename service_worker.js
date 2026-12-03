@@ -89,12 +89,15 @@ const handlers = {
   async GET_ALL_TOTP_FOR_POPUP() {
     const accounts = await getAccounts();
     const results = await Promise.all(accounts.map(async (acc) => {
-      if (!acc.secret) return { id: acc.id, name: acc.name, ok: false, error: t("secretNotSet") };
+      let host = "";
+      try { host = new URL(acc.targetUrl).hostname; } catch (_) { /* 壊れた URL */ }
+      const base = { id: acc.id, name: acc.name, host, autofillEnabled: !!acc.autofillEnabled };
+      if (!acc.secret) return { ...base, ok: false, error: t("secretNotSet") };
       try {
         const { code, remaining } = await currentTotp(acc.secret);
-        return { id: acc.id, name: acc.name, ok: true, code, remaining };
+        return { ...base, ok: true, code, remaining };
       } catch (err) {
-        return { id: acc.id, name: acc.name, ok: false, error: err.message };
+        return { ...base, ok: false, error: err.message };
       }
     }));
     return { ok: true, results, remaining: totpRemaining() };

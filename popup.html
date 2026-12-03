@@ -5,476 +5,452 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TOTP Autofill</title>
   <style>
+    :root {
+      --brand: #2c3e8a;
+      --brand-strong: #1f2f73;
+      --accent: #4361ee;
+      --accent-soft: #eef1fd;
+      --bg: #f5f6fa;
+      --card: #ffffff;
+      --line: #e3e6ef;
+      --text: #1b1e2b;
+      --muted: #6b7182;
+      --danger: #d1372b;
+      --danger-soft: #fdeeec;
+      --ok: #1e8a4c;
+      --ok-soft: #e8f6ee;
+      --warn: #e0601a;
+      --radius: 12px;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 14px;
-      color: #1a1a1a;
-      background: #fff;
-      width: 320px;
-      min-height: 360px;
+      font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--bg);
+      width: 340px;
+      min-height: 380px;
     }
 
-    .view { padding: 16px 16px 14px; }
+    [hidden] { display: none !important; }
 
-    /* ---- Header ---- */
-    .view-header {
+    .icon { width: 18px; height: 18px; flex: none; display: block; }
+    .icon-sm { width: 15px; height: 15px; }
+    .icon-lg { width: 28px; height: 28px; }
+
+    /* ---- Views ---- */
+    .view { padding: 0 14px 14px; }
+
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    h1 { font-size: 15px; font-weight: 700; color: #111; }
-    h2 { font-size: 14px; font-weight: 700; color: #111; }
-
-    /* ---- Code list (code view) ---- */
-    #accountList {
-      display: flex;
-      flex-direction: column;
       gap: 8px;
-      margin-bottom: 10px;
+      height: 52px;
+      margin: 0 -14px 10px;
+      padding: 0 10px 0 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
     }
 
-    .account-card {
-      background: #f0f4ff;
-      border: 1px solid #c5d3f0;
-      border-radius: 8px;
-      padding: 10px 12px 8px;
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.15s;
-      position: relative;
-    }
+    .bar h2 { font-size: 15px; font-weight: 700; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar .back + h2 { margin-left: -2px; }
 
-    .account-card:hover { background: #e3ecff; }
-
-    .account-card.copied {
-      background: #e6f4ea;
-      border-color: #a8d5a2;
-    }
-
-    .account-name {
-      font-size: 11px;
-      color: #556;
-      margin-bottom: 4px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding-right: 28px;
-    }
-
-    /* QR icon button: QR pattern drawn as SVG, on a soft badge */
-    .card-qr-btn {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      border: none;
-      border-radius: 8px;
-      background: linear-gradient(145deg, #eef2fb, #dde6f7);
-      box-shadow: 0 1px 2px rgba(44, 62, 138, 0.18), inset 0 0 0 1px rgba(44, 62, 138, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
-    }
-
-    .card-qr-btn:hover {
-      background: linear-gradient(145deg, #e3eaff, #cfdcf7);
-      box-shadow: 0 2px 5px rgba(44, 62, 138, 0.28), inset 0 0 0 1px rgba(44, 62, 138, 0.12);
-    }
-
-    .card-qr-btn:active { transform: scale(0.9); }
-
-    .card-qr-btn svg { display: block; }
-
-    .account-code {
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: 6px;
-      color: #2c3e8a;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .account-code.error-code {
-      font-size: 13px;
-      font-weight: normal;
-      letter-spacing: 0;
-      color: #b71c1c;
-    }
-
-    .copied-label {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      font-size: 10px;
-      font-weight: 600;
-      color: #2a7a2a;
-      background: #fff;
-      padding: 2px 6px;
-      border-radius: 4px;
-      border: 1px solid #a8d5a2;
-    }
-
-    /* Progress bar */
-    .progress-wrap {
-      height: 3px;
-      background: #dce4f7;
-      border-radius: 2px;
-      margin-top: 8px;
-      overflow: hidden;
-    }
-
-    .progress-bar {
-      height: 100%;
-      background: #4a90e2;
-      border-radius: 2px;
-      transition: width 1s linear;
-    }
-
-    .progress-bar.warning { background: #c0392b; }
-
-    #remaining {
-      font-size: 11px;
-      color: #778;
-      margin-top: 4px;
-      text-align: right;
-    }
-
-    #remaining.warning { color: #c0392b; font-weight: 600; }
-
-    /* Empty state */
-    .empty-state {
-      text-align: center;
-      padding: 24px 0 16px;
-      color: #778;
-      font-size: 13px;
-    }
+    .brand { display: flex; align-items: center; gap: 8px; flex: 1; font-size: 15px; font-weight: 700; color: var(--brand-strong); }
+    .brand img { width: 24px; height: 24px; border-radius: 6px; }
 
     /* ---- Buttons ---- */
-    button {
-      font-family: inherit;
-      font-size: 13px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      padding: 7px 12px;
-      cursor: pointer;
-      background: #f5f5f5;
-    }
+    button { font-family: inherit; font-size: 13px; cursor: pointer; border: none; background: none; color: inherit; }
+    button:disabled { opacity: .5; cursor: default; }
+    button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    button:hover:not(:disabled) { background: #e8e8e8; }
-    button:disabled { opacity: 0.5; cursor: default; }
-
-    .btn-primary {
-      background: #4a90e2;
-      color: #fff;
-      border-color: #357abd;
-    }
-
-    .btn-primary:hover:not(:disabled) { background: #357abd; }
-
-    .btn-icon {
-      background: none;
-      border: none;
-      padding: 4px 6px;
-      font-size: 16px;
-      cursor: pointer;
-      border-radius: 4px;
-      color: #555;
-    }
-
-    .btn-icon:hover { background: #e8e8e8; }
-
-    /* Back / close icon buttons rendered as inline SVG */
     .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      color: var(--muted);
+      transition: background .15s, color .15s, transform .1s;
+    }
+    .icon-btn:hover:not(:disabled) { background: var(--accent-soft); color: var(--brand); }
+    .icon-btn:active:not(:disabled) { transform: scale(.92); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: background .15s, box-shadow .15s, transform .1s;
+    }
+    .btn:active:not(:disabled) { transform: scale(.98); }
+    .btn.block { width: 100%; }
+    .btn.primary { background: var(--brand); color: #fff; box-shadow: 0 1px 2px rgba(31,47,115,.25); }
+    .btn.primary:hover:not(:disabled) { background: var(--brand-strong); }
+    .btn.ghost { background: var(--card); color: var(--brand); border: 1px dashed #b9c2e3; }
+    .btn.ghost:hover:not(:disabled) { background: var(--accent-soft); }
+    .btn.danger-text { color: var(--danger); height: 36px; font-weight: 600; }
+    .btn.danger-text:hover:not(:disabled) { background: var(--danger-soft); }
+
+    /* ---- Avatar（アカウントの頭文字） ---- */
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      flex: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 30px;
-      height: 30px;
-      padding: 0;
-      color: #5a6472;
-      border-radius: 8px;
-      transition: background 0.15s, color 0.15s, transform 0.15s;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
     }
 
-    .icon-btn:hover {
-      background: #eef1f6;
-      color: #2c3e8a;
+    /* ---- Code cards ---- */
+    .list { display: flex; flex-direction: column; gap: 8px; }
+
+    .card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 10px 8px 12px;
+      cursor: pointer;
+      transition: border-color .15s, box-shadow .15s, background .15s;
     }
+    .card:hover { border-color: #c6cdea; box-shadow: 0 2px 10px rgba(31,47,115,.08); }
+    .card.copied { border-color: #9fd6b5; background: var(--ok-soft); }
 
-    .icon-btn:active { transform: scale(0.92); }
+    .card-head { display: flex; align-items: center; gap: 10px; }
+    .card-title { flex: 1; min-width: 0; }
+    .card-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-host { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+    .card-host .icon { width: 12px; height: 12px; }
 
-    .icon-btn svg { display: block; }
-
-    #toSettingsBtn:hover svg path { fill: #2c3e8a; }
-
-    .btn-danger {
-      background: #fff;
-      color: #b71c1c;
-      border-color: #e57373;
-      width: 100%;
+    .card-body { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-left: 44px; }
+    .code {
+      flex: 1;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      line-height: 1.15;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+      transition: color .2s;
     }
+    .code .gap { display: inline-block; width: 10px; }
+    .card.warning .code { color: var(--warn); }
+    .card.copied .code { color: var(--ok); }
+    .card .code.error-code { font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--danger); display: flex; align-items: center; gap: 6px; }
 
-    .btn-danger:hover:not(:disabled) { background: #fdecea; }
+    .card-actions { display: flex; gap: 2px; }
+    .card.copied .copy-btn { color: var(--ok); }
 
-    .btn-full { width: 100%; }
+    /* 残り時間のリング */
+    .ring { position: relative; width: 34px; height: 34px; flex: none; }
+    .ring svg { width: 34px; height: 34px; transform: rotate(-90deg); }
+    .ring .track { fill: none; stroke: #e7eaf3; stroke-width: 3.2; }
+    .ring .progress { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke .2s; }
+    .ring .progress.no-anim { transition: none; }
+    .ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .card.warning .ring .progress { stroke: var(--warn); }
+    .card.warning .ring span { color: var(--warn); }
 
-    .btn-outline {
-      background: #fff;
-      color: #4a90e2;
-      border-color: #4a90e2;
-      width: 100%;
+    /* ---- Empty state ---- */
+    .empty { text-align: center; padding: 34px 12px 10px; }
+    .empty-icon {
+      width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--accent-soft); color: var(--brand);
     }
+    .empty-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .empty-body { color: var(--muted); line-height: 1.6; margin-bottom: 18px; }
 
-    .btn-outline:hover:not(:disabled) { background: #f0f4ff; }
-
-    /* ---- Account list in settings ---- */
-    #settingsAccountList {
+    /* ---- Settings list ---- */
+    .row {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 12px;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 9px 8px 9px 10px;
+      transition: border-color .15s, background .15s;
     }
+    .row:hover { border-color: #c6cdea; background: #fbfcff; }
+    .row .row-text { flex: 1; min-width: 0; }
+    .row .row-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row .row-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; margin-top: 1px; }
+    .row .row-sub .icon { width: 12px; height: 12px; }
+    .row .row-sub.off { color: #9aa0ad; }
+    .row .chev { color: #a3a9b8; }
+    #settingsAccountList { margin-bottom: 10px; }
+    .muted-note { color: var(--muted); text-align: center; padding: 18px 0 12px; }
 
-    .settings-account-row {
+    /* ---- Form ---- */
+    .form { display: flex; flex-direction: column; gap: 14px; }
+    .field label, .field-label {
       display: flex;
       align-items: center;
       gap: 6px;
-      background: #f8f8f8;
-      border: 1px solid #e0e0e0;
-      border-radius: 6px;
-      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #3a3f50;
+      margin-bottom: 5px;
     }
+    .field label .icon, .field-label .icon { width: 15px; height: 15px; color: var(--brand); }
 
-    .settings-account-name {
-      flex: 1;
-      font-size: 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap > input { padding-right: 40px !important; }
+    .input-wrap .icon-btn { position: absolute; right: 3px; width: 30px; height: 30px; }
 
-    /* ---- Form (account edit view) ---- */
-    .field { margin-bottom: 12px; }
-
-    label {
-      display: block;
-      font-weight: 600;
-      font-size: 11px;
-      margin-bottom: 3px;
-      color: #444;
-    }
-
-    input[type="password"],
-    input[type="text"],
-    input[type="url"] {
+    input[type="text"], input[type="password"], input[type="url"] {
       width: 100%;
-      padding: 6px 8px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
+      height: 38px;
+      padding: 0 11px;
+      border: 1px solid #d5d9e4;
+      border-radius: 9px;
+      background: #fff;
       font-size: 13px;
       font-family: inherit;
+      color: var(--text);
+      transition: border-color .15s, box-shadow .15s;
     }
-
-    input:focus {
-      outline: 2px solid #4a90e2;
-      outline-offset: 1px;
-      border-color: #4a90e2;
+    input::placeholder { color: #a2a7b5; }
+    input[type="text"]:focus, input[type="password"]:focus, input[type="url"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(67,97,238,.15);
     }
+    .hint { margin-top: 5px; font-size: 11px; color: var(--muted); line-height: 1.5; }
 
-    .hint {
-      margin-top: 3px;
-      font-size: 11px;
-      color: #777;
-      line-height: 1.4;
+    /* 自動入力のスイッチ */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      font-weight: 600;
     }
+    .switch-row .icon { color: var(--brand); }
+    .switch-row .switch-text { flex: 1; }
+    .switch { appearance: none; -webkit-appearance: none; width: 36px; height: 20px; border-radius: 999px; background: #cfd4e1; position: relative; cursor: pointer; transition: background .15s; flex: none; }
+    .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s; }
+    .switch:checked { background: var(--accent); }
+    .switch:checked::after { transform: translateX(16px); }
 
-    .checkbox-row {
+    /* 詳細設定 */
+    .advanced { border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+    .advanced summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #3a3f50;
+    }
+    .advanced summary::-webkit-details-marker { display: none; }
+    .advanced summary .icon:first-child { color: var(--brand); }
+    .advanced summary .grow { flex: 1; }
+    .advanced summary .chev { color: #a3a9b8; transition: transform .15s; }
+    .advanced[open] summary .chev { transform: rotate(180deg); }
+    .advanced .field { padding: 0 10px 10px; }
+
+    .form-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+
+    /* ---- Messages ---- */
+    .status {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .status:empty { display: none; }
+    .status .icon { width: 16px; height: 16px; margin-top: 1px; }
+
+    .alert { display: flex; gap: 7px; align-items: flex-start; font-size: 12px; color: var(--danger); background: var(--danger-soft); border-radius: 9px; padding: 8px 10px; margin-bottom: 10px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
       display: flex;
       align-items: center;
       gap: 7px;
-      margin-bottom: 14px;
-    }
-
-    .checkbox-row input[type="checkbox"] { width: 14px; height: 14px; cursor: pointer; }
-
-    .checkbox-row label {
-      margin: 0;
-      font-weight: normal;
-      font-size: 13px;
-      color: #1a1a1a;
-      cursor: pointer;
-    }
-
-    .form-btn-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    /* ---- Status ---- */
-    .status {
-      margin-top: 8px;
+      max-width: 300px;
+      padding: 9px 14px 9px 11px;
+      border-radius: 999px;
+      background: #1f2433;
+      color: #fff;
       font-size: 12px;
-      padding: 5px 8px;
-      border-radius: 4px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,.2);
+      z-index: 20;
+      animation: toast-in .18s ease-out;
     }
-
-    .status.success { background: #eaf6ea; color: #2a7a2a; border: 1px solid #b5dfb5; }
-    .status.error   { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6c2; }
-    .status:empty   { display: none; }
-
-    #codeError {
-      font-size: 12px;
-      color: #b71c1c;
-      background: #fdecea;
-      border: 1px solid #f5c6c2;
-      border-radius: 4px;
-      padding: 6px 8px;
-      margin-bottom: 10px;
-    }
+    .toast .icon { width: 16px; height: 16px; color: #7ee2a8; }
+    @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
     /* ---- QR modal ---- */
     #qrOverlay {
       position: fixed;
       inset: 0;
-      background: rgba(20, 24, 40, 0.45);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(20, 24, 40, .5);
+      backdrop-filter: blur(3px);
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       z-index: 10;
-      padding: 16px;
-      cursor: pointer;
+      padding: 12px;
+      overflow-y: auto;
     }
-
-    #qrOverlay[hidden] { display: none; }
-
     .qr-modal {
       background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 8px 28px rgba(0,0,0,0.25);
-      padding: 16px;
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(0,0,0,.28);
+      padding: 12px 14px 14px;
+      width: 100%;
       display: flex;
-      justify-content: center;
-      cursor: pointer;
+      flex-direction: column;
+      align-items: center;
     }
-
-    #qrCanvas {
-      image-rendering: pixelated;
-      border-radius: 4px;
-      display: block;
-    }
-
-    #qrError {
-      font-size: 12px;
-      color: #b71c1c;
-      text-align: center;
-    }
+    .qr-head { display: flex; align-items: center; gap: 8px; width: 100%; font-weight: 700; font-size: 13px; }
+    .qr-head > .icon { color: var(--brand); }
+    .qr-head span { flex: 1; }
+    .qr-account { width: 100%; color: var(--muted); font-size: 12px; margin: 2px 0 8px 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #qrCanvas { image-rendering: pixelated; display: block; border-radius: 6px; }
+    #qrError { font-size: 12px; color: var(--danger); text-align: center; padding: 16px 0; }
+    .qr-warn { display: flex; gap: 6px; align-items: flex-start; font-size: 11px; line-height: 1.5; color: #8a5a00; background: #fff6e0; border-radius: 8px; padding: 7px 9px; margin-top: 10px; width: 100%; }
+    .qr-warn .icon { width: 14px; height: 14px; margin-top: 1px; color: #c77d00; }
   </style>
 </head>
 <body>
 
-  <!-- ===== Code view ===== -->
+  <!-- ===== コード一覧 ===== -->
   <section id="codeView" class="view">
-    <div class="view-header">
-      <h1>TOTP Autofill</h1>
-      <button id="toSettingsBtn" class="btn-icon icon-btn" data-i18n-title="settings">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="#5a6472">
-          <path d="M19.4 13a7.97 7.97 0 0 0 0-2l2.04-1.58a.5.5 0 0 0 .12-.64l-1.93-3.34a.5.5 0 0 0-.6-.22l-2.39.96a7.96 7.96 0 0 0-1.73-1l-.36-2.54a.5.5 0 0 0-.5-.43h-3.86a.5.5 0 0 0-.5.43l-.36 2.54c-.63.25-1.22.59-1.73 1l-2.39-.96a.5.5 0 0 0-.6.22L2.44 8.78a.5.5 0 0 0 .12.64L4.6 11a7.97 7.97 0 0 0 0 2l-2.04 1.58a.5.5 0 0 0-.12.64l1.93 3.34c.14.24.38.32.6.22l2.39-.96c.51.41 1.1.75 1.73 1l.36 2.54c.05.25.26.43.5.43h3.86c.24 0 .45-.18.5-.43l.36-2.54c.63-.25 1.22-.59 1.73-1l2.39.96c.22.1.46.02.6-.22l1.93-3.34a.5.5 0 0 0-.12-.64L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"></path>
-        </svg>
-      </button>
+    <header class="bar">
+      <div class="brand"><img src="icons/icon32.png" alt=""><span data-i18n="extName"></span></div>
+      <button id="toSettingsBtn" class="icon-btn" data-i18n-title="settings"><span data-icon="settings"></span></button>
+    </header>
+
+    <div id="codeError" class="alert" hidden role="alert"></div>
+    <div id="accountList" class="list"></div>
+
+    <div id="emptyState" class="empty" hidden>
+      <div class="empty-icon"><span data-icon="key" data-size="lg"></span></div>
+      <div class="empty-title" data-i18n="emptyTitle"></div>
+      <div class="empty-body" data-i18n="emptyBody"></div>
+      <button id="emptyAddBtn" class="btn primary"><span data-icon="plus"></span><span data-i18n="addAccountTitle"></span></button>
     </div>
-
-    <div id="codeError" hidden role="alert"></div>
-
-    <div id="accountList"></div>
-
-    <div id="remaining"></div>
   </section>
 
-  <!-- ===== Settings: account list view ===== -->
+  <!-- ===== 設定（アカウント一覧） ===== -->
   <section id="settingsView" class="view" hidden>
-    <div class="view-header">
+    <header class="bar">
+      <button id="backFromSettingsBtn" class="icon-btn back" data-i18n-title="back"><span data-icon="arrowLeft"></span></button>
       <h2 data-i18n="settings"></h2>
-      <button id="backFromSettingsBtn" class="btn-icon icon-btn" data-i18n-title="back">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M6 6l12 12M18 6L6 18"></path>
-        </svg>
-      </button>
-    </div>
+    </header>
 
-    <div id="settingsAccountList"></div>
-
-    <button id="addAccountBtn" class="btn-primary btn-full" data-i18n="addAccountButton"></button>
-
-    <div id="settingsStatus" class="status" role="alert"></div>
+    <div id="settingsAccountList" class="list"></div>
+    <button id="addAccountBtn" class="btn ghost block"><span data-icon="plus"></span><span data-i18n="addAccountTitle"></span></button>
   </section>
 
-  <!-- ===== Settings: account edit form ===== -->
+  <!-- ===== アカウントの追加・編集 ===== -->
   <section id="accountEditView" class="view" hidden>
-    <div class="view-header">
+    <header class="bar">
+      <button id="backFromEditBtn" class="icon-btn back" data-i18n-title="back"><span data-icon="arrowLeft"></span></button>
       <h2 id="editViewTitle"></h2>
-      <button id="backFromEditBtn" class="btn-icon icon-btn" data-i18n-title="back">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M15 18l-6-6 6-6"></path>
-        </svg>
-      </button>
-    </div>
+    </header>
 
     <input type="hidden" id="editAccountId">
 
-    <div class="field">
-      <label for="editName" data-i18n="labelName"></label>
-      <input type="text" id="editName" data-i18n-placeholder="placeholderName">
-    </div>
+    <div class="form">
+      <div class="field">
+        <label for="editSecret"><span data-icon="key"></span><span data-i18n="labelSecret"></span></label>
+        <div class="input-wrap">
+          <input type="password" id="editSecret" autocomplete="off" spellcheck="false">
+          <button id="toggleSecretBtn" class="icon-btn" type="button" data-i18n-title="showSecret"><span data-icon="eye"></span></button>
+        </div>
+        <p class="hint" id="editSecretHint"></p>
+      </div>
 
-    <div class="field">
-      <label for="editSecret" data-i18n="labelSecret"></label>
-      <input type="password" id="editSecret" autocomplete="off" spellcheck="false">
-      <p class="hint" id="editSecretHint"></p>
-    </div>
+      <div class="field">
+        <label for="editName"><span data-icon="user"></span><span data-i18n="labelName"></span></label>
+        <input type="text" id="editName" data-i18n-placeholder="placeholderName">
+      </div>
 
-    <div class="field">
-      <label for="editTargetUrl" data-i18n="labelUrl"></label>
-      <input type="url" id="editTargetUrl" placeholder="https://example.com/mfa">
-      <p class="hint" data-i18n="urlHint"></p>
-    </div>
+      <div class="field">
+        <label for="editTargetUrl"><span data-icon="globe"></span><span data-i18n="labelUrl"></span></label>
+        <div class="input-wrap">
+          <input type="url" id="editTargetUrl" placeholder="https://example.com/verify" spellcheck="false">
+          <button id="useCurrentTabBtn" class="icon-btn" type="button" data-i18n-title="useCurrentTab"><span data-icon="crosshair"></span></button>
+        </div>
+        <p class="hint" data-i18n="urlHint"></p>
+      </div>
 
-    <div class="field">
-      <label for="editInputSelector" data-i18n="labelSelector"></label>
-      <input type="text" id="editInputSelector" spellcheck="false" placeholder="#otp">
-      <p class="hint" data-i18n="selectorHint"></p>
-    </div>
+      <label class="switch-row" for="editAutofillEnabled">
+        <span data-icon="zap"></span>
+        <span class="switch-text" data-i18n="autofillEnabled"></span>
+        <input type="checkbox" id="editAutofillEnabled" class="switch">
+      </label>
 
-    <div class="checkbox-row">
-      <input type="checkbox" id="editAutofillEnabled">
-      <label for="editAutofillEnabled" data-i18n="autofillEnabled"></label>
-    </div>
+      <details class="advanced" id="advancedBox">
+        <summary><span data-icon="sliders"></span><span class="grow" data-i18n="advanced"></span><span data-icon="chevronDown" class="chev"></span></summary>
+        <div class="field">
+          <label for="editInputSelector"><span data-icon="code"></span><span data-i18n="labelSelector"></span></label>
+          <input type="text" id="editInputSelector" spellcheck="false" placeholder="#otp">
+          <p class="hint" data-i18n="selectorHint"></p>
+        </div>
+      </details>
 
-    <div class="form-btn-group">
-      <button id="editSaveBtn" class="btn-primary btn-full" data-i18n="save"></button>
-      <button id="editDeleteAccountBtn" class="btn-danger" hidden data-i18n="deleteAccount"></button>
-    </div>
+      <div id="editStatus" class="status" role="alert"></div>
 
-    <div id="editStatus" class="status" role="alert"></div>
+      <div class="form-actions">
+        <button id="editSaveBtn" class="btn primary block"><span data-icon="check"></span><span data-i18n="save"></span></button>
+        <button id="editDeleteAccountBtn" class="btn danger-text block" hidden><span data-icon="trash"></span><span data-i18n="deleteAccount"></span></button>
+      </div>
+    </div>
   </section>
 
-  <!-- ===== QR code modal (overlay) ===== -->
+  <!-- ===== QR コード ===== -->
   <div id="qrOverlay" hidden>
-    <div class="qr-modal">
+    <div class="qr-modal" role="dialog" aria-labelledby="qrTitle">
+      <div class="qr-head">
+        <span data-icon="smartphone"></span>
+        <span id="qrTitle" data-i18n="qrModalTitle"></span>
+        <button id="qrCloseBtn" class="icon-btn" data-i18n-title="close"><span data-icon="x"></span></button>
+      </div>
+      <div class="qr-account" id="qrAccount"></div>
       <canvas id="qrCanvas"></canvas>
       <p id="qrError" hidden></p>
+      <p class="qr-warn"><span data-icon="alert"></span><span data-i18n="qrWarning"></span></p>
     </div>
   </div>
+
+  <div id="toast" class="toast" hidden role="status"></div>
 
   <script src="shared.js"></script>
   <script src="qrcode.js"></script>

@@ -6,13 +6,10 @@
     "message": "ワンタイムパスワード（TOTP）を表示し、指定したログインページの入力欄に自動で入力します。キーはこの端末の中だけに保存します。"
   },
   "settings": {
-    "message": "設定"
+    "message": "アカウント"
   },
   "back": {
     "message": "戻る"
-  },
-  "addAccountButton": {
-    "message": "＋ アカウントを追加"
   },
   "addAccountTitle": {
     "message": "アカウントを追加"
@@ -33,7 +30,7 @@
     "message": "Base32形式のキー、または otpauth://..."
   },
   "secretHint": {
-    "message": "2段階認証の設定画面に出るキー（Base32）か、QRコードの中身（otpauth://totp/...）を貼り付けてください。"
+    "message": "2段階認証の設定画面に出るキー（Base32）か、QRコードの中身（otpauth://totp/...）を貼り付けてください。otpauth:// を貼るとアカウント名も入ります。"
   },
   "secretSavedPlaceholder": {
     "message": "保存済み（変更する場合のみ入力）"
@@ -66,7 +63,7 @@
     "message": "クリックしてコードをコピー"
   },
   "qrTitle": {
-    "message": "QRコードを表示（スマホの認証アプリに登録する用）"
+    "message": "QRコードを表示（スマホに登録）"
   },
   "copied": {
     "message": "コピーしました！"
@@ -74,23 +71,8 @@
   "error": {
     "message": "エラー"
   },
-  "emptyAccounts1": {
-    "message": "アカウントが登録されていません。"
-  },
-  "emptyAccounts2": {
-    "message": "右上の設定からアカウントを追加してください。"
-  },
   "noAccounts": {
     "message": "アカウントがありません。"
-  },
-  "remaining": {
-    "message": "残り $SEC$ 秒",
-    "placeholders": {
-      "sec": {
-        "content": "$1",
-        "example": "25"
-      }
-    }
   },
   "commError": {
     "message": "拡張機能との通信に失敗しました。"
@@ -166,5 +148,38 @@
   },
   "errBase32": {
     "message": "シークレットキーに使えない文字が含まれています（Base32形式: A-Z, 2-7）。"
+  },
+  "emptyTitle": {
+    "message": "まだアカウントがありません"
+  },
+  "emptyBody": {
+    "message": "確認コードを入力するページを開いてから、アカウントを追加してください。"
+  },
+  "copy": {
+    "message": "コードをコピー"
+  },
+  "qrModalTitle": {
+    "message": "スマホの認証アプリで読み取る"
+  },
+  "qrWarning": {
+    "message": "このQRコードにはシークレットキーが含まれます。人に見せたり、撮影したりしないでください。"
+  },
+  "close": {
+    "message": "閉じる"
+  },
+  "showSecret": {
+    "message": "キーを表示"
+  },
+  "hideSecret": {
+    "message": "キーを隠す"
+  },
+  "useCurrentTab": {
+    "message": "今開いているページのURLを入れる"
+  },
+  "noCurrentTab": {
+    "message": "今開いているページのURLを取得できませんでした（httpsのページで開いてください）。"
+  },
+  "advanced": {
+    "message": "詳細設定"
   }
 }
