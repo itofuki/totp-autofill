@@ -18,10 +18,10 @@
     "message": "Edit account"
   },
   "labelName": {
-    "message": "Account name"
+    "message": "Account name (optional)"
   },
   "placeholderName": {
-    "message": "e.g. Work email"
+    "message": "e.g. Work email (auto if blank)"
   },
   "labelSecret": {
     "message": "TOTP secret key"
@@ -194,5 +194,8 @@
   "brandName": {
     "message": "TOTP Autofill",
     "description": "Short name shown in the popup header"
+  },
+  "showQrButton": {
+    "message": "Show QR code (move to phone)"
   }
 }

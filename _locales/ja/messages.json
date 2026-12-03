@@ -18,10 +18,10 @@
     "message": "アカウントを編集"
   },
   "labelName": {
-    "message": "アカウント名"
+    "message": "アカウント名（任意）"
   },
   "placeholderName": {
-    "message": "例: 仕事用メール"
+    "message": "例: 仕事用メール（空欄なら自動）"
   },
   "labelSecret": {
     "message": "TOTPシークレットキー"
@@ -194,5 +194,8 @@
   "brandName": {
     "message": "TOTP Autofill",
     "description": "Short name shown in the popup header"
+  },
+  "showQrButton": {
+    "message": "QRコードを表示（スマホに移す）"
   }
 }
