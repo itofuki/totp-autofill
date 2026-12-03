@@ -95,7 +95,7 @@ function base32ToBytes(base32) {
   const output = [];
   for (const char of upper) {
     const idx = BASE32_ALPHABET.indexOf(char);
-    if (idx === -1) throw new Error(`Invalid Base32 character: ${char}`);
+    if (idx === -1) throw new Error(t("secretInvalid"));
     bits = ((bits << 5) | idx) & 0xffff;
     bitCount += 5;
     if (bitCount >= 8) {
@@ -108,6 +108,7 @@ function base32ToBytes(base32) {
 
 async function generateTotp(secretBase32, timeMs = Date.now(), step = TOTP_STEP, digits = TOTP_DIGITS) {
   const keyBytes = base32ToBytes(secretBase32);
+  if (keyBytes.length === 0) throw new Error(t("secretInvalid"));
   const counter = Math.floor(timeMs / 1000 / step);
 
   const counterBuffer = new ArrayBuffer(8);

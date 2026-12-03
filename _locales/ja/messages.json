@@ -114,7 +114,7 @@
     "message": "QRコードの生成に失敗しました（データが長すぎます）。"
   },
   "secretNotSet": {
-    "message": "シークレットキー未設定"
+    "message": "キーが未設定"
   },
   "accountGone": {
     "message": "このアカウントは削除されています。"
@@ -197,5 +197,11 @@
   },
   "showQrButton": {
     "message": "QRコードを表示（スマホに移す）"
+  },
+  "secretInvalid": {
+    "message": "キーが正しくない"
+  },
+  "fixInEdit": {
+    "message": "クリックして編集画面で直す"
   }
 }

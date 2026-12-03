@@ -197,5 +197,11 @@
   },
   "showQrButton": {
     "message": "Show QR code (move to phone)"
+  },
+  "secretInvalid": {
+    "message": "Invalid key"
+  },
+  "fixInEdit": {
+    "message": "Click to fix it in the edit screen"
   }
 }

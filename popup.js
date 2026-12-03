@@ -237,6 +237,13 @@ function pinButton(acc) {
   return btn;
 }
 
+/** アカウントの編集画面を id で開く */
+async function openEditById(id) {
+  const response = await chrome.runtime.sendMessage({ type: "GET_ACCOUNTS" });
+  const account = response?.accounts?.find(a => a.id === id);
+  if (account) showAccountEditView(account);
+}
+
 /** 1 行のカード: サイトのアイコン・名前とサイト名・コード・残り時間 */
 function buildCard(acc, remaining) {
   const card = el("div", "card");
@@ -251,8 +258,13 @@ function buildCard(acc, remaining) {
 
   if (!acc.ok) {
     const err = el("div", "error-code");
-    err.append(icon("alert"), el("span", "", acc.error || t("error")));
+    const msg = acc.error || t("error");
+    err.append(icon("alert"), el("span", "", msg));
+    err.title = msg;
     card.append(err);
+    // 押すと編集画面へ（キーを入れ直せる）
+    card.title = t("fixInEdit");
+    card.addEventListener("click", openEditById.bind(null, acc.id));
     return card;
   }
 

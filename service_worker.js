@@ -101,8 +101,9 @@ const handlers = {
       try {
         const { code, remaining } = await currentTotp(acc.secret);
         return { ...base, ok: true, code, remaining };
-      } catch (err) {
-        return { ...base, ok: false, error: err.message };
+      } catch (_) {
+        // Chrome の内部のエラー（英語）は見せず、直し方がわかる言葉にする
+        return { ...base, ok: false, error: t("secretInvalid") };
       }
     }));
     return { ok: true, results, remaining: totpRemaining() };
