@@ -30,34 +30,28 @@
     "message": "Base32 key or otpauth://..."
   },
   "secretHint": {
-    "message": "Paste the key shown when you set up two-step verification (Base32), or the content of its QR code (otpauth://totp/...). Pasting an otpauth:// URI also fills in the account name."
+    "message": "Paste the setup key (Base32) or the QR code's otpauth:// URI."
   },
   "secretSavedPlaceholder": {
     "message": "Saved (enter only to change)"
-  },
-  "secretSavedHint": {
-    "message": "The secret key is saved. Enter a new key (or otpauth:// URI) only if you want to change it."
   },
   "labelUrl": {
     "message": "Page to autofill (URL)"
   },
   "urlHint": {
-    "message": "The page where you enter the verification code (https only). The current tab's URL is filled in for you."
+    "message": "Filled in from the current tab (https only)."
   },
   "labelSelector": {
     "message": "Input field selector (optional)"
   },
   "selectorHint": {
-    "message": "Leave blank to find the code field automatically. Enter a CSS selector (e.g. #otp) only if that does not work."
+    "message": "Leave blank to find the code field automatically."
   },
   "autofillEnabled": {
     "message": "Enable autofill"
   },
   "save": {
     "message": "Save"
-  },
-  "deleteAccount": {
-    "message": "Delete this account"
   },
   "copyTitle": {
     "message": "Click to copy the code"
@@ -184,5 +178,8 @@
   },
   "autofillOff": {
     "message": "Autofill off"
+  },
+  "delete": {
+    "message": "Delete"
   }
 }

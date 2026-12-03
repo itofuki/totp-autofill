@@ -30,34 +30,28 @@
     "message": "Base32形式のキー、または otpauth://..."
   },
   "secretHint": {
-    "message": "2段階認証の設定画面に出るキー（Base32）か、QRコードの中身（otpauth://totp/...）を貼り付けてください。otpauth:// を貼るとアカウント名も入ります。"
+    "message": "設定画面のキー（Base32）か、QRコードの中身（otpauth://…）を貼り付けます。"
   },
   "secretSavedPlaceholder": {
-    "message": "保存済み（変更する場合のみ入力）"
-  },
-  "secretSavedHint": {
-    "message": "シークレットキーは保存済みです。変更する場合のみ新しいキー（または otpauth:// のURI）を入力してください。"
+    "message": "保存済み（変えるときだけ入力）"
   },
   "labelUrl": {
     "message": "自動入力するページのURL"
   },
   "urlHint": {
-    "message": "確認コードを入力するページのURLです（httpsのみ）。今開いているページのURLが最初に入ります。"
+    "message": "今開いているページのURLが最初に入ります（httpsのみ）。"
   },
   "labelSelector": {
     "message": "入力欄セレクタ（任意）"
   },
   "selectorHint": {
-    "message": "空欄のままにすると、コードの入力欄を自動で探します。うまく入らないときだけ CSS セレクタ（例: #otp）を入れてください。"
+    "message": "空欄なら、コードの入力欄を自動で探します。"
   },
   "autofillEnabled": {
     "message": "自動入力を有効にする"
   },
   "save": {
     "message": "保存"
-  },
-  "deleteAccount": {
-    "message": "このアカウントを削除"
   },
   "copyTitle": {
     "message": "クリックしてコードをコピー"
@@ -184,5 +178,8 @@
   },
   "autofillOff": {
     "message": "自動入力オフ"
+  },
+  "delete": {
+    "message": "削除"
   }
 }

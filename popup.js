@@ -415,7 +415,8 @@ function loadEditForm(account) {
     editInputSelectorIn.value = account.inputSelector || "";
     editAutofillCheck.checked = account.autofillEnabled !== false;
     editSecretIn.placeholder = t(account.hasSecret ? "secretSavedPlaceholder" : "secretPlaceholder");
-    editSecretHint.textContent = t(account.hasSecret ? "secretSavedHint" : "secretHint");
+    // 保存済みのときは、入力欄の「保存済み」の表示だけで足りるので説明は出さない
+    editSecretHint.textContent = account.hasSecret ? "" : t("secretHint");
     editDeleteAccountBtn.hidden = false;
   } else {
     editViewTitle.textContent = t("addAccountTitle");
