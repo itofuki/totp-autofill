@@ -149,9 +149,6 @@
   "emptyBody": {
     "message": "確認コードを入力するページを開いてから、アカウントを追加してください。"
   },
-  "copy": {
-    "message": "コードをコピー"
-  },
   "qrModalTitle": {
     "message": "スマホの認証アプリで読み取る"
   },
@@ -181,5 +178,11 @@
   },
   "delete": {
     "message": "削除"
+  },
+  "pin": {
+    "message": "ピン留めして上に表示"
+  },
+  "unpin": {
+    "message": "ピン留めを外す"
   }
 }

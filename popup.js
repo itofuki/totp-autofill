@@ -20,6 +20,7 @@ const ICON_PATHS = {
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
 };
 
@@ -93,6 +94,7 @@ const editAutofillCheck    = document.getElementById("editAutofillEnabled");
 const editSaveBtn          = document.getElementById("editSaveBtn");
 const editDeleteAccountBtn = document.getElementById("editDeleteAccountBtn");
 const editStatusEl         = document.getElementById("editStatus");
+const editQrBtn            = document.getElementById("editQrBtn");
 
 const qrOverlay  = document.getElementById("qrOverlay");
 const qrCanvas   = document.getElementById("qrCanvas");
@@ -121,6 +123,7 @@ function showSettingsView() {
   // コード一覧の DOM は作り直す
   for (const id of Object.keys(cardState)) delete cardState[id];
   accountListEl.replaceChildren();
+  accountListEl.dataset.order = "";
   renderSettingsAccountList();
 }
 
@@ -211,65 +214,45 @@ async function copyCode(state) {
     return;
   }
   state.card.classList.add("copied");
-  state.copyBtn.replaceChildren(icon("check"));
   toast(t("copied"));
   clearTimeout(state.copiedTimer);
-  state.copiedTimer = setTimeout(() => {
-    state.card.classList.remove("copied");
-    state.copyBtn.replaceChildren(icon("copy"));
-  }, 1800);
+  state.copiedTimer = setTimeout(() => state.card.classList.remove("copied"), 1800);
 }
 
+/** 1 行のカード: サイトのアイコン・名前とサイト名・コード・残り時間 */
 function buildCard(acc, remaining) {
   const card = el("div", "card");
   card.dataset.id = acc.id;
 
-  const head = el("div", "card-head");
   const title = el("div", "card-title");
-  title.append(el("div", "card-name", acc.name || acc.id));
-  if (acc.host) {
-    title.append(el("div", "card-host", acc.host));
+  const name = el("div", "card-name");
+  if (acc.pinned) {
+    const pin = icon("pin");
+    pin.classList.add("pin-mark");
+    name.append(pin);
   }
-  head.append(siteIcon(acc.targetUrl), title);
-
-  const body = el("div", "card-body");
-  const codeEl = el("div", "code");
-  body.append(codeEl);
-  card.append(head, body);
+  name.append(el("span", "", acc.name || acc.id));
+  title.append(name);
+  if (acc.host) title.append(el("div", "card-host", acc.host));
+  card.append(siteIcon(acc.targetUrl), title);
 
   if (!acc.ok) {
-    codeEl.className = "code error-code";
-    codeEl.append(icon("alert"), el("span", "", acc.error || t("error")));
+    const err = el("div", "error-code");
+    err.append(icon("alert"), el("span", "", acc.error || t("error")));
+    card.append(err);
     return card;
   }
 
+  const codeEl = el("div", "code");
   setCode(codeEl, acc.code);
+  const ring = buildRing();
+  card.append(codeEl, ring);
   card.title = t("copyTitle");
 
-  const ring = buildRing();
-  head.append(ring);
-
-  const actions = el("div", "card-actions");
-  const copyBtn = el("button", "icon-btn copy-btn");
-  copyBtn.title = t("copy");
-  copyBtn.setAttribute("aria-label", t("copy"));
-  copyBtn.append(icon("copy"));
-  const qrBtn = el("button", "icon-btn");
-  qrBtn.title = t("qrTitle");
-  qrBtn.setAttribute("aria-label", t("qrTitle"));
-  qrBtn.append(icon("qr"));
-  actions.append(copyBtn, qrBtn);
-  body.append(actions);
-
-  const state = { card, codeEl, ring, copyBtn, copiedTimer: null, currentCode: acc.code };
+  const state = { card, codeEl, ring, copiedTimer: null, currentCode: acc.code, pinned: !!acc.pinned };
   cardState[acc.id] = state;
   setRing(state, remaining);
-
   card.addEventListener("click", () => copyCode(state));
-  qrBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    showQrView(acc.id, acc.name);
-  });
   return card;
 }
 
@@ -288,7 +271,16 @@ function renderAccountCards(results, remaining) {
   if (empty) {
     for (const id of Object.keys(cardState)) delete cardState[id];
     accountListEl.replaceChildren();
+    accountListEl.dataset.order = "";
     return;
+  }
+
+  // 並び順やピン留めが変わっていたら作り直す
+  const order = results.map(a => a.id + (a.pinned ? "*" : "")).join(",");
+  if (accountListEl.dataset.order !== order) {
+    for (const id of Object.keys(cardState)) delete cardState[id];
+    accountListEl.replaceChildren();
+    accountListEl.dataset.order = order;
   }
 
   const ids = new Set(results.map(a => a.id));
@@ -353,9 +345,24 @@ async function renderSettingsAccountList() {
     const name = el("div", "row-name", acc.name || acc.targetUrl || acc.id);
     if (!acc.autofillEnabled) name.append(el("span", "off-tag", t("autofillOff")));
     text.replaceChildren(name, el("div", "row-sub", hostOf(acc.targetUrl) || acc.targetUrl || ""));
+    const pinBtn = el("span", "icon-btn pin-btn" + (acc.pinned ? " on" : ""));
+    pinBtn.setAttribute("role", "button");
+    pinBtn.tabIndex = 0;
+    const pinLabel = t(acc.pinned ? "unpin" : "pin");
+    pinBtn.title = pinLabel;
+    pinBtn.setAttribute("aria-label", pinLabel);
+    pinBtn.setAttribute("aria-pressed", String(!!acc.pinned));
+    pinBtn.append(icon("pin"));
+    const togglePin = async (e) => {
+      e.stopPropagation();
+      await chrome.runtime.sendMessage({ type: "SET_PINNED", id: acc.id, pinned: !acc.pinned });
+      renderSettingsAccountList();
+    };
+    pinBtn.addEventListener("click", togglePin);
+    pinBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePin(e); } });
     const chev = icon("chevronRight");
     chev.classList.add("chev");
-    row.append(siteIcon(acc.targetUrl), text, chev);
+    row.append(siteIcon(acc.targetUrl), text, pinBtn, chev);
     row.addEventListener("click", () => showAccountEditView(acc));
     return row;
   }));
@@ -417,6 +424,7 @@ function loadEditForm(account) {
     // 保存済みのときは、入力欄の「保存済み」の表示だけで足りるので説明は出さない
     editSecretHint.textContent = account.hasSecret ? "" : t("secretHint");
     editDeleteAccountBtn.hidden = false;
+    editQrBtn.hidden = !account.hasSecret;
   } else {
     editViewTitle.textContent = t("addAccountTitle");
     editAccountIdIn.value = "";
@@ -427,6 +435,7 @@ function loadEditForm(account) {
     editSecretIn.placeholder = t("secretPlaceholder");
     editSecretHint.textContent = t("secretHint");
     editDeleteAccountBtn.hidden = true;
+    editQrBtn.hidden = true;
     currentTabUrl().then(url => { if (url && editTargetUrlIn.value === "") editTargetUrlIn.value = url; });
   }
   // セレクタを指定しているときだけ詳細設定を開いておく
@@ -506,6 +515,7 @@ editDeleteAccountBtn.addEventListener("click", async () => {
 });
 
 document.getElementById("backFromEditBtn").addEventListener("click", showSettingsView);
+editQrBtn.addEventListener("click", () => showQrView(editAccountIdIn.value, editNameIn.value));
 
 // ---- Init ----
 

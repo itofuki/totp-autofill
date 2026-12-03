@@ -103,9 +103,9 @@
 
     /* ---- サイトのアイコン ---- */
     .site-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       flex: none;
       display: flex;
       align-items: center;
@@ -113,56 +113,61 @@
       background: #f1f3f8;
       border: 1px solid var(--line);
     }
-    .site-icon img { width: 20px; height: 20px; display: block; }
+    .site-icon img { width: 18px; height: 18px; display: block; }
 
-    /* ---- Code cards ---- */
-    .list { display: flex; flex-direction: column; gap: 8px; }
+    /* ---- コードのカード（1 行） ---- */
+    .list { display: flex; flex-direction: column; gap: 6px; }
 
     .card {
-      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 10px 10px 8px 12px;
+      padding: 8px 10px 8px 9px;
       cursor: pointer;
       transition: border-color .15s, box-shadow .15s, background .15s;
     }
     .card:hover { border-color: #c6cdea; box-shadow: 0 2px 10px rgba(31,47,115,.08); }
     .card.copied { border-color: #9fd6b5; background: var(--ok-soft); }
 
-    .card-head { display: flex; align-items: center; gap: 10px; }
     .card-title { flex: 1; min-width: 0; }
-    .card-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-name { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; min-width: 0; }
+    .card-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pin-mark { width: 12px; height: 12px; flex: none; color: var(--brand); }
     .card-host { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .card-body { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-left: 44px; }
     .code {
-      flex: 1;
-      font-size: 28px;
+      flex: none;
+      font-size: 20px;
       font-weight: 700;
-      letter-spacing: 1.5px;
-      line-height: 1.15;
+      letter-spacing: .5px;
+      line-height: 1.1;
       color: var(--brand);
       font-variant-numeric: tabular-nums;
       transition: color .2s;
     }
-    .code .gap { display: inline-block; width: 10px; }
+    .code .gap { display: inline-block; width: 5px; }
     .card.warning .code { color: var(--warn); }
     .card.copied .code { color: var(--ok); }
-    .card .code.error-code { font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--danger); display: flex; align-items: center; gap: 6px; }
-
-    .card-actions { display: flex; gap: 2px; }
-    .card.copied .copy-btn { color: var(--ok); }
+    .card .error-code { flex: none; max-width: 150px; font-size: 11px; color: var(--danger); display: flex; align-items: center; gap: 4px; }
+    .card .error-code .icon { width: 14px; height: 14px; }
 
     /* 残り時間のリング */
-    .ring { position: relative; width: 34px; height: 34px; flex: none; }
-    .ring svg { width: 34px; height: 34px; transform: rotate(-90deg); }
-    .ring .track { fill: none; stroke: #e7eaf3; stroke-width: 3.2; }
-    .ring .progress { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke .2s; }
+    .ring { position: relative; width: 28px; height: 28px; flex: none; }
+    .ring svg { width: 28px; height: 28px; transform: rotate(-90deg); }
+    .ring .track { fill: none; stroke: #e7eaf3; stroke-width: 3.6; }
+    .ring .progress { fill: none; stroke: var(--accent); stroke-width: 3.6; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke .2s; }
     .ring .progress.no-anim { transition: none; }
-    .ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
     .card.warning .ring .progress { stroke: var(--warn); }
     .card.warning .ring span { color: var(--warn); }
+
+    /* アカウント一覧のピン留めボタン */
+    .pin-btn { width: 30px; height: 30px; color: #a3a9b8; }
+    .pin-btn.on { color: var(--brand); }
+    .pin-btn.on svg { fill: currentColor; }
 
     /* ---- Empty state ---- */
     .empty { text-align: center; padding: 34px 12px 10px; }
@@ -378,6 +383,7 @@
     <header class="bar">
       <button id="backFromEditBtn" class="icon-btn back" data-i18n-title="back"><span data-icon="arrowLeft"></span></button>
       <h2 id="editViewTitle"></h2>
+      <button id="editQrBtn" class="icon-btn" data-i18n-title="qrTitle" hidden><span data-icon="qr"></span></button>
     </header>
 
     <input type="hidden" id="editAccountId">

@@ -17,6 +17,11 @@ async function saveAccounts(accounts) {
   await chrome.storage.local.set({ accounts });
 }
 
+/** ピン留めしたものを先に（それ以外は登録順のまま） */
+function sortPinned(accounts) {
+  return [...accounts.filter(a => a.pinned), ...accounts.filter(a => !a.pinned)];
+}
+
 /** popup に渡す形（シークレットキーそのものは渡さない） */
 function publicAccount(acc) {
   const { secret, ...rest } = acc;
@@ -87,11 +92,11 @@ const handlers = {
 
   // popup: 全アカウントのコードを返す
   async GET_ALL_TOTP_FOR_POPUP() {
-    const accounts = await getAccounts();
+    const accounts = sortPinned(await getAccounts());
     const results = await Promise.all(accounts.map(async (acc) => {
       let host = "";
       try { host = new URL(acc.targetUrl).hostname; } catch (_) { /* 壊れた URL */ }
-      const base = { id: acc.id, name: acc.name, host, targetUrl: acc.targetUrl, autofillEnabled: !!acc.autofillEnabled };
+      const base = { id: acc.id, name: acc.name, host, targetUrl: acc.targetUrl, autofillEnabled: !!acc.autofillEnabled, pinned: !!acc.pinned };
       if (!acc.secret) return { ...base, ok: false, error: t("secretNotSet") };
       try {
         const { code, remaining } = await currentTotp(acc.secret);
@@ -105,7 +110,7 @@ const handlers = {
 
   // popup: アカウント一覧（シークレットキーなし）
   async GET_ACCOUNTS() {
-    return { ok: true, accounts: (await getAccounts()).map(publicAccount) };
+    return { ok: true, accounts: sortPinned(await getAccounts()).map(publicAccount) };
   },
 
   // popup: スマホの認証アプリに移すための QR コードの中身
@@ -140,7 +145,8 @@ const handlers = {
       targetUrl,
       inputSelector,
       autofillEnabled: !!autofillEnabled,
-      matchPattern
+      matchPattern,
+      pinned: existing ? !!existing.pinned : false
     };
 
     const newAccounts = existing
@@ -151,6 +157,14 @@ const handlers = {
     await registerAutofillContentScript(newAccounts);
     await removeUnusedPermissions(newAccounts).catch(() => {});
     return { ok: true, id: newId };
+  },
+
+  // popup: ピン留めの切り替え
+  async SET_PINNED(message) {
+    const accounts = await getAccounts();
+    if (!accounts.some(a => a.id === message.id)) return { ok: false, error: t("accountGone") };
+    await saveAccounts(accounts.map(a => (a.id === message.id ? { ...a, pinned: !!message.pinned } : a)));
+    return { ok: true };
   },
 
   // popup: アカウント削除

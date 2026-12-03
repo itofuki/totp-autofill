@@ -149,9 +149,6 @@
   "emptyBody": {
     "message": "Open the page where you enter the verification code, then add an account."
   },
-  "copy": {
-    "message": "Copy code"
-  },
   "qrModalTitle": {
     "message": "Scan with your authenticator app"
   },
@@ -181,5 +178,11 @@
   },
   "delete": {
     "message": "Delete"
+  },
+  "pin": {
+    "message": "Pin to top"
+  },
+  "unpin": {
+    "message": "Unpin"
   }
 }
