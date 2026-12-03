@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOTP Autofill テスト用ページ / Test page</title>
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; background: #f3f4f6; color: #1a1a1a; }
+  main { max-width: 420px; margin: 48px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.08); padding: 28px 32px; }
+  h1 { font-size: 18px; margin: 0 0 6px; }
+  p { font-size: 13px; color: #555; line-height: 1.7; margin: 0 0 16px; }
+  label { font-size: 12px; font-weight: 600; color: #444; }
+  input { display: block; width: 100%; box-sizing: border-box; font-size: 22px; letter-spacing: 4px; padding: 10px 12px; margin: 6px 0 16px; border: 2px solid #c5d3f0; border-radius: 8px; }
+  button { width: 100%; padding: 11px; border: 0; border-radius: 8px; background: #2c3e8a; color: #fff; font-size: 15px; cursor: pointer; }
+  #result { margin-top: 14px; font-size: 14px; font-weight: 600; min-height: 1.5em; }
+  .ok { color: #2a7a2a; } .ng { color: #b71c1c; }
+  .note { margin-top: 20px; font-size: 12px; color: #666; line-height: 1.7; }
+  code { background: #eef1f6; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>2段階認証（テスト用）</h1>
+    <p>TOTP Autofill の動作を試すためのページです。実際のサービスとは関係ありません。<br>
+       This page is only for testing TOTP Autofill.</p>
+    <form id="form">
+      <label for="id_verificationcode">確認コード / Verification code</label>
+      <input id="id_verificationcode" name="code" inputmode="numeric" autocomplete="off">
+      <button type="submit">確認 / Verify</button>
+    </form>
+    <div id="result" role="status"></div>
+  </div>
+  <div class="note">
+    テスト用のシークレットキー / Test secret: <code>JBSWY3DPEHPK3PXP</code><br>
+    このページのURL / URL of this page: <code id="url"></code><br>
+    入力欄セレクタ / Input selector: <code>#id_verificationcode</code><br>
+    入力したコードはこのページの中だけで確かめ、どこにも送りません。<br>
+    The code is checked only in this page and is not sent anywhere.
+  </div>
+</main>
+<script>
+"use strict";
+const TEST_SECRET = "JBSWY3DPEHPK3PXP";
+document.getElementById("url").textContent = location.origin + location.pathname;
+
+function base32ToBytes(s) {
+  const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = 0, n = 0; const out = [];
+  for (const c of s) { bits = ((bits << 5) | A.indexOf(c)) & 0xffff; n += 5; if (n >= 8) { n -= 8; out.push((bits >>> n) & 0xff); } }
+  return new Uint8Array(out);
+}
+async function totp(secret, counter) {
+  const buf = new ArrayBuffer(8); const v = new DataView(buf);
+  v.setUint32(0, Math.floor(counter / 0x100000000)); v.setUint32(4, counter >>> 0);
+  const key = await crypto.subtle.importKey("raw", base32ToBytes(secret), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const h = new Uint8Array(await crypto.subtle.sign("HMAC", key, buf));
+  const o = h[h.length - 1] & 15;
+  const code = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(code % 1e6).padStart(6, "0");
+}
+document.getElementById("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = document.getElementById("id_verificationcode").value.replace(/\s/g, "");
+  const now = Math.floor(Date.now() / 1000 / 30);
+  // ひとつ前・ひとつ後のコードも受け付ける（一般的な TOTP の検証と同じ）
+  const valid = await Promise.all([now - 1, now, now + 1].map(c => totp(TEST_SECRET, c)));
+  const el = document.getElementById("result");
+  if (valid.includes(input)) { el.textContent = "✓ 正しいコードです / Correct code"; el.className = "ok"; }
+  else { el.textContent = "✗ コードが違います / Wrong code"; el.className = "ng"; }
+});
+</script>
+</body>
+</html>

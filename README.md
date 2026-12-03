@@ -4,6 +4,7 @@ TOTPシークレットキーからワンタイムパスワードを生成し、�
 
 - プライバシーポリシー: https://itofuki.github.io/totp-autofill/privacy-policy.html
 - ご質問・不具合の報告: [Issues](https://github.com/itofuki/totp-autofill/issues)
+- 動作を試すテスト用ページ: https://itofuki.github.io/totp-autofill/demo.html （テスト用シークレットキー `JBSWY3DPEHPK3PXP`）
 
 ---
 
@@ -19,7 +20,7 @@ totp_autofill_extension/
 ├─ popup.js           — popup画面ロジック
 ├─ qrcode.js          — QRコードの描画（スマホの認証アプリへ移す用）
 ├─ icons/             — 拡張機能のアイコン
-├─ docs/              — プライバシーポリシー（GitHub Pages で公開。拡張機能のパッケージには入れない）
+├─ docs/              — プライバシーポリシーとテスト用ページ（GitHub Pages で公開。拡張機能のパッケージには入れない）
 └─ README.md
 ```
 
