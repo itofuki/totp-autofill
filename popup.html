@@ -101,8 +101,8 @@
     .btn.danger-text { color: var(--danger); height: 36px; font-weight: 600; }
     .btn.danger-text:hover:not(:disabled) { background: var(--danger-soft); }
 
-    /* ---- Avatar（アカウントの頭文字） ---- */
-    .avatar {
+    /* ---- サイトのアイコン ---- */
+    .site-icon {
       width: 34px;
       height: 34px;
       border-radius: 10px;
@@ -110,10 +110,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
+      background: #f1f3f8;
+      border: 1px solid var(--line);
     }
+    .site-icon img { width: 20px; height: 20px; display: block; }
 
     /* ---- Code cards ---- */
     .list { display: flex; flex-direction: column; gap: 8px; }

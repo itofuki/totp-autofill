@@ -52,17 +52,16 @@ for (const e of document.querySelectorAll("[data-icon]")) {
   e.replaceWith(svg);
 }
 
-// ---- アカウントの見た目（頭文字とサイト名） ----
+// ---- アカウントの見た目（サイトのアイコンとサイト名） ----
 
-const AVATAR_COLORS = ["#4361ee", "#7048e8", "#0c8599", "#2b8a3e", "#e8590c", "#c2255c", "#1971c2", "#5f3dc4"];
-
-function avatar(name) {
-  const label = (name || "?").trim();
-  const a = el("div", "avatar", Array.from(label)[0]?.toUpperCase() || "?");
-  let h = 0;
-  for (const ch of label) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-  a.style.background = AVATAR_COLORS[h % AVATAR_COLORS.length];
-  return a;
+/** 自動入力するサイトのアイコン（Chrome が覚えているファビコン。知らないサイトは Chrome の標準のアイコン） */
+function siteIcon(url) {
+  const box = el("div", "site-icon");
+  const img = document.createElement("img");
+  img.alt = "";
+  img.src = chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(url || "")}&size=32`);
+  box.append(img);
+  return box;
 }
 
 function hostOf(url) {
@@ -231,7 +230,7 @@ function buildCard(acc, remaining) {
   if (acc.host) {
     title.append(el("div", "card-host", acc.host));
   }
-  head.append(avatar(acc.name), title);
+  head.append(siteIcon(acc.targetUrl), title);
 
   const body = el("div", "card-body");
   const codeEl = el("div", "code");
@@ -356,7 +355,7 @@ async function renderSettingsAccountList() {
     text.replaceChildren(name, el("div", "row-sub", hostOf(acc.targetUrl) || acc.targetUrl || ""));
     const chev = icon("chevronRight");
     chev.classList.add("chev");
-    row.append(avatar(acc.name), text, chev);
+    row.append(siteIcon(acc.targetUrl), text, chev);
     row.addEventListener("click", () => showAccountEditView(acc));
     return row;
   }));

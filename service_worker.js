@@ -91,7 +91,7 @@ const handlers = {
     const results = await Promise.all(accounts.map(async (acc) => {
       let host = "";
       try { host = new URL(acc.targetUrl).hostname; } catch (_) { /* 壊れた URL */ }
-      const base = { id: acc.id, name: acc.name, host, autofillEnabled: !!acc.autofillEnabled };
+      const base = { id: acc.id, name: acc.name, host, targetUrl: acc.targetUrl, autofillEnabled: !!acc.autofillEnabled };
       if (!acc.secret) return { ...base, ok: false, error: t("secretNotSet") };
       try {
         const { code, remaining } = await currentTotp(acc.secret);
