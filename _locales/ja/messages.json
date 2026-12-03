@@ -1,0 +1,170 @@
+{
+  "extName": {
+    "message": "TOTP Autofill"
+  },
+  "extDescription": {
+    "message": "ワンタイムパスワード（TOTP）を表示し、指定したログインページの入力欄に自動で入力します。キーはこの端末の中だけに保存します。"
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "back": {
+    "message": "戻る"
+  },
+  "addAccountButton": {
+    "message": "＋ アカウントを追加"
+  },
+  "addAccountTitle": {
+    "message": "アカウントを追加"
+  },
+  "editAccountTitle": {
+    "message": "アカウントを編集"
+  },
+  "labelName": {
+    "message": "アカウント名"
+  },
+  "placeholderName": {
+    "message": "例: 仕事用メール"
+  },
+  "labelSecret": {
+    "message": "TOTPシークレットキー"
+  },
+  "secretPlaceholder": {
+    "message": "Base32形式のキー、または otpauth://..."
+  },
+  "secretHint": {
+    "message": "2段階認証の設定画面に出るキー（Base32）か、QRコードの中身（otpauth://totp/...）を貼り付けてください。"
+  },
+  "secretSavedPlaceholder": {
+    "message": "保存済み（変更する場合のみ入力）"
+  },
+  "secretSavedHint": {
+    "message": "シークレットキーは保存済みです。変更する場合のみ新しいキー（または otpauth:// のURI）を入力してください。"
+  },
+  "labelUrl": {
+    "message": "自動入力するページのURL"
+  },
+  "urlHint": {
+    "message": "確認コードを入力するページのURLです（httpsのみ）。今開いているページのURLが最初に入ります。"
+  },
+  "labelSelector": {
+    "message": "入力欄セレクタ（任意）"
+  },
+  "selectorHint": {
+    "message": "空欄のままにすると、コードの入力欄を自動で探します。うまく入らないときだけ CSS セレクタ（例: #otp）を入れてください。"
+  },
+  "autofillEnabled": {
+    "message": "自動入力を有効にする"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "deleteAccount": {
+    "message": "このアカウントを削除"
+  },
+  "copyTitle": {
+    "message": "クリックしてコードをコピー"
+  },
+  "qrTitle": {
+    "message": "QRコードを表示（スマホの認証アプリに登録する用）"
+  },
+  "copied": {
+    "message": "コピーしました！"
+  },
+  "error": {
+    "message": "エラー"
+  },
+  "emptyAccounts1": {
+    "message": "アカウントが登録されていません。"
+  },
+  "emptyAccounts2": {
+    "message": "右上の設定からアカウントを追加してください。"
+  },
+  "noAccounts": {
+    "message": "アカウントがありません。"
+  },
+  "remaining": {
+    "message": "残り $SEC$ 秒",
+    "placeholders": {
+      "sec": {
+        "content": "$1",
+        "example": "25"
+      }
+    }
+  },
+  "commError": {
+    "message": "拡張機能との通信に失敗しました。"
+  },
+  "codeError": {
+    "message": "コードを取得できませんでした。"
+  },
+  "edit": {
+    "message": "編集"
+  },
+  "urlRequired": {
+    "message": "自動入力するページのURLを入力してください。"
+  },
+  "permissionDenied": {
+    "message": "サイトへのアクセスが許可されなかったため、保存できませんでした。"
+  },
+  "saved": {
+    "message": "保存しました。"
+  },
+  "saveError": {
+    "message": "保存中にエラーが発生しました。"
+  },
+  "errorPrefix": {
+    "message": "エラー: $MSG$",
+    "placeholders": {
+      "msg": {
+        "content": "$1",
+        "example": "Network error"
+      }
+    }
+  },
+  "deleteConfirm": {
+    "message": "このアカウントを削除しますか？\nこの操作は元に戻せません。"
+  },
+  "deleted": {
+    "message": "アカウントを削除しました。"
+  },
+  "deleteError": {
+    "message": "削除中にエラーが発生しました。"
+  },
+  "qrError": {
+    "message": "QRコードを作れませんでした。"
+  },
+  "qrTooLong": {
+    "message": "QRコードの生成に失敗しました（データが長すぎます）。"
+  },
+  "secretNotSet": {
+    "message": "シークレットキー未設定"
+  },
+  "accountGone": {
+    "message": "このアカウントは削除されています。"
+  },
+  "secretRequired": {
+    "message": "シークレットキーを入力してください。"
+  },
+  "errInvalidUrl": {
+    "message": "URLの形式が正しくありません。"
+  },
+  "errHttpsOnly": {
+    "message": "httpsのURLのみ登録できます。"
+  },
+  "errOtpauthParse": {
+    "message": "otpauth:// のURIを読み取れませんでした。"
+  },
+  "errOtpauthTotpOnly": {
+    "message": "TOTP（otpauth://totp/...）のURIだけ登録できます。"
+  },
+  "errUnsupportedParams": {
+    "message": "6桁・30秒・SHA1のTOTPだけに対応しています。"
+  },
+  "errUriNoSecret": {
+    "message": "URIにシークレットキー（secret）がありません。"
+  },
+  "errBase32": {
+    "message": "シークレットキーに使えない文字が含まれています（Base32形式: A-Z, 2-7）。"
+  }
+}

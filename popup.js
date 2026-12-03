@@ -1,8 +1,24 @@
 "use strict";
 
-const DEFAULT_URL      = "https://lms-tokyo.iput.ac.jp/admin/tool/mfa/auth.php";
-const DEFAULT_SELECTOR = "#id_verificationcode";
 const STEP = TOTP_STEP; // shared.js
+
+// ---- 画面の文言（日本語・英語） ----
+
+document.documentElement.lang = chrome.i18n.getUILanguage();
+for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+for (const el of document.querySelectorAll("[data-i18n-title]")) el.title = t(el.dataset.i18nTitle);
+for (const el of document.querySelectorAll("[data-i18n-placeholder]")) el.placeholder = t(el.dataset.i18nPlaceholder);
+
+function emptyState(lines, style) {
+  const div = document.createElement("div");
+  div.className = "empty-state";
+  if (style) div.style.cssText = style;
+  lines.forEach((line, i) => {
+    if (i > 0) div.appendChild(document.createElement("br"));
+    div.appendChild(document.createTextNode(line));
+  });
+  return div;
+}
 
 const QR_ICON_SVG = `<svg viewBox="0 0 448 512" width="18" height="18" fill="#1a2456"><path d="M0 224h192V32H0v192zM64 96h64v64H64V96zm192-64v192h192V32H256zm128 128h-64V96h64v64zM0 480h192V288H0v192zm64-128h64v64H64v-64zm352-64h32v128h-96v-32h-32v96h-64V288h96v32h64v-32zm0 160h32v32h-32v-32zm-64 0h32v32h-32v-32z"></path></svg>`;
 
@@ -91,8 +107,8 @@ async function showQrView(accountId) {
   const ok = resp && resp.ok && drawQRCode(qrCanvas, resp.uri, { scale: 5, margin: 2 });
   if (!ok) {
     qrErrorEl.textContent = resp && !resp.ok
-      ? (resp.error || "QRコードを作れませんでした。")
-      : "QRコードの生成に失敗しました（データが長すぎます）。";
+      ? (resp.error || t("qrError"))
+      : t("qrTooLong");
     qrErrorEl.hidden = false;
     qrCanvas.width = 0;
     qrCanvas.height = 0;
@@ -150,14 +166,14 @@ function buildCard(acc, remaining) {
   if (acc.ok) {
     codeEl.className = "account-code";
     codeEl.textContent = acc.code.slice(0, 3) + " " + acc.code.slice(3);
-    card.title = "クリックしてコードをコピー";
+    card.title = t("copyTitle");
     card.appendChild(progressWrap);
 
     // QR icon button: a real QR-code finder pattern (the nested squares found
     // in the corners of every QR code) drawn as crisp SVG, on a soft badge.
     const qrBtn = document.createElement("button");
     qrBtn.className = "card-qr-btn";
-    qrBtn.title = "QRコードを表示（スマホ同期用）";
+    qrBtn.title = t("qrTitle");
     qrBtn.innerHTML = QR_ICON_SVG;
     qrBtn.addEventListener("click", (e) => {
       e.stopPropagation(); // avoid triggering the card's copy handler
@@ -181,7 +197,7 @@ function buildCard(acc, remaining) {
       card.classList.add("copied");
       state.qrBtn.hidden = true;
       state.copiedLabelEl.hidden = false;
-      state.copiedLabelEl.textContent = "コピーしました!";
+      state.copiedLabelEl.textContent = t("copied");
       clearTimeout(state.copiedTimer);
       state.copiedTimer = setTimeout(() => {
         state.isCopied = false;
@@ -192,7 +208,7 @@ function buildCard(acc, remaining) {
     });
   } else {
     codeEl.className = "account-code error-code";
-    codeEl.textContent = acc.error || "エラー";
+    codeEl.textContent = acc.error || t("error");
   }
 
   return card;
@@ -212,13 +228,14 @@ function updateCard(state, acc, remaining) {
 
 function renderAccountCards(results, remaining) {
   if (!results || results.length === 0) {
-    accountListEl.innerHTML = '<div class="empty-state">アカウントが登録されていません。<br>設定からアカウントを追加してください。</div>';
+    accountListEl.replaceChildren(emptyState([t("emptyAccounts1"), t("emptyAccounts2")]));
+    for (const id of Object.keys(cardState)) delete cardState[id];
     remainingEl.textContent = "";
     return;
   }
 
   const isWarning = remaining <= 5;
-  remainingEl.textContent = `残り ${remaining} 秒`;
+  remainingEl.textContent = t("remaining", [String(remaining)]);
   remainingEl.className = isWarning ? "warning" : "";
 
   // Build the set of IDs in the current result
@@ -261,7 +278,7 @@ async function refreshCodes() {
   try {
     response = await chrome.runtime.sendMessage({ type: "GET_ALL_TOTP_FOR_POPUP" });
   } catch (_) {
-    codeErrorEl.textContent = "拡張機能との通信に失敗しました。";
+    codeErrorEl.textContent = t("commError");
     codeErrorEl.hidden = false;
     return;
   }
@@ -269,7 +286,7 @@ async function refreshCodes() {
   codeErrorEl.hidden = true;
 
   if (!response || !response.ok) {
-    codeErrorEl.textContent = response?.error || "TOTPコードを取得できませんでした。";
+    codeErrorEl.textContent = response?.error || t("codeError");
     codeErrorEl.hidden = false;
     return;
   }
@@ -290,7 +307,7 @@ function renderSettingsAccountList() {
     const accounts = resp?.accounts || [];
 
     if (accounts.length === 0) {
-      settingsAccountListEl.innerHTML = '<div class="empty-state" style="padding:12px 0 8px">アカウントがありません。</div>';
+      settingsAccountListEl.replaceChildren(emptyState([t("noAccounts")], "padding:12px 0 8px"));
       return;
     }
 
@@ -303,7 +320,7 @@ function renderSettingsAccountList() {
       nameEl.textContent = acc.name || acc.targetUrl || acc.id;
 
       const editBtn = document.createElement("button");
-      editBtn.textContent = "編集";
+      editBtn.textContent = t("edit");
       editBtn.style.fontSize = "12px";
       editBtn.style.padding = "4px 10px";
       editBtn.addEventListener("click", () => showAccountEditView(acc));
@@ -325,8 +342,19 @@ backFromSettingsBtn.addEventListener("click", () => {
 
 // ---- Account edit form ----
 
-const SECRET_PLACEHOLDER = "Base32形式のキー、または otpauth://...";
-const SECRET_HINT = "2段階認証の設定画面のキー（Base32）か、QRコードの中身（otpauth://totp/...）を貼り付けてください。";
+const SECRET_PLACEHOLDER = t("secretPlaceholder");
+const SECRET_HINT = t("secretHint");
+
+/** アカウントを追加するとき、今開いているタブの https の URL を最初に入れる（activeTab） */
+async function prefillUrlFromActiveTab() {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab && tab.url && tab.url.startsWith("https://") && editTargetUrlIn.value === "") {
+      const url = new URL(tab.url);
+      editTargetUrlIn.value = url.origin + url.pathname;
+    }
+  } catch (_) { /* 取れなければ空のまま */ }
+}
 
 // otpauth:// を貼り付けたら、アカウント名が空のときは URI の名前を入れる
 editSecretIn.addEventListener("input", () => {
@@ -339,30 +367,31 @@ editSecretIn.addEventListener("input", () => {
 
 function loadEditForm(account) {
   if (account) {
-    editViewTitle.textContent = "アカウントを編集";
+    editViewTitle.textContent = t("editAccountTitle");
     editAccountIdIn.value = account.id;
     editNameIn.value = account.name || "";
-    editTargetUrlIn.value = account.targetUrl || DEFAULT_URL;
-    editInputSelectorIn.value = account.inputSelector || DEFAULT_SELECTOR;
+    editTargetUrlIn.value = account.targetUrl || "";
+    editInputSelectorIn.value = account.inputSelector || "";
     editAutofillCheck.checked = account.autofillEnabled !== false;
     editSecretIn.value = "";
     if (account.hasSecret) {
-      editSecretIn.placeholder = "保存済み（変更する場合のみ入力）";
-      editSecretHint.textContent = "シークレットキーは保存済みです。変更する場合のみ新しいキー（または otpauth:// のURI）を入力してください。";
+      editSecretIn.placeholder = t("secretSavedPlaceholder");
+      editSecretHint.textContent = t("secretSavedHint");
     } else {
       editSecretIn.placeholder = SECRET_PLACEHOLDER;
       editSecretHint.textContent = SECRET_HINT;
     }
     editDeleteAccountBtn.hidden = false;
   } else {
-    editViewTitle.textContent = "アカウントを追加";
+    editViewTitle.textContent = t("addAccountTitle");
     editAccountIdIn.value = "";
     editNameIn.value = "";
     editSecretIn.value = "";
     editSecretIn.placeholder = SECRET_PLACEHOLDER;
     editSecretHint.textContent = SECRET_HINT;
-    editTargetUrlIn.value = DEFAULT_URL;
-    editInputSelectorIn.value = DEFAULT_SELECTOR;
+    editTargetUrlIn.value = "";
+    editInputSelectorIn.value = "";
+    prefillUrlFromActiveTab();
     editAutofillCheck.checked = true;
     editDeleteAccountBtn.hidden = true;
   }
@@ -381,11 +410,7 @@ editSaveBtn.addEventListener("click", async () => {
     const rawSecret     = editSecretIn.value;
 
     if (!targetUrl) {
-      showStatus(editStatusEl, "自動入力対象URLを入力してください。", "error");
-      return;
-    }
-    if (!inputSelector) {
-      showStatus(editStatusEl, "入力欄セレクタを入力してください。", "error");
+      showStatus(editStatusEl, t("urlRequired"), "error");
       return;
     }
 
@@ -393,7 +418,7 @@ editSaveBtn.addEventListener("click", async () => {
     try {
       originPermission = createOriginPermission(targetUrl);
       const parsed = parseSecretInput(rawSecret);
-      if (!parsed && !id) throw new Error("シークレットキーを入力してください。");
+      if (!parsed && !id) throw new Error(t("secretRequired"));
     } catch (err) {
       showStatus(editStatusEl, err.message, "error");
       return;
@@ -401,7 +426,7 @@ editSaveBtn.addEventListener("click", async () => {
 
     const granted = await chrome.permissions.request({ origins: [originPermission] });
     if (!granted) {
-      showStatus(editStatusEl, "ホスト権限が拒否されました。設定を保存できません。", "error");
+      showStatus(editStatusEl, t("permissionDenied"), "error");
       return;
     }
 
@@ -412,12 +437,12 @@ editSaveBtn.addEventListener("click", async () => {
 
     if (response && response.ok) {
       showSettingsView();
-      showStatus(settingsStatusEl, "設定を保存しました。", "success");
+      showStatus(settingsStatusEl, t("saved"), "success");
     } else {
-      showStatus(editStatusEl, response?.error || "保存中にエラーが発生しました。", "error");
+      showStatus(editStatusEl, response?.error || t("saveError"), "error");
     }
   } catch (err) {
-    showStatus(editStatusEl, "エラー: " + err.message, "error");
+    showStatus(editStatusEl, t("errorPrefix", [err.message]), "error");
   } finally {
     editSaveBtn.disabled = false;
   }
@@ -425,7 +450,7 @@ editSaveBtn.addEventListener("click", async () => {
 
 editDeleteAccountBtn.addEventListener("click", async () => {
   clearStatus(editStatusEl);
-  if (!confirm("このアカウントを削除しますか？\nこの操作は元に戻せません。")) return;
+  if (!confirm(t("deleteConfirm"))) return;
 
   editDeleteAccountBtn.disabled = true;
   try {
@@ -433,12 +458,12 @@ editDeleteAccountBtn.addEventListener("click", async () => {
     const response = await chrome.runtime.sendMessage({ type: "DELETE_ACCOUNT", id });
     if (response && response.ok) {
       showSettingsView();
-      showStatus(settingsStatusEl, "アカウントを削除しました。", "success");
+      showStatus(settingsStatusEl, t("deleted"), "success");
     } else {
-      showStatus(editStatusEl, response?.error || "削除中にエラーが発生しました。", "error");
+      showStatus(editStatusEl, response?.error || t("deleteError"), "error");
     }
   } catch (err) {
-    showStatus(editStatusEl, "エラー: " + err.message, "error");
+    showStatus(editStatusEl, t("errorPrefix", [err.message]), "error");
   } finally {
     editDeleteAccountBtn.disabled = false;
   }

@@ -3,6 +3,12 @@
 // service_worker.js（importScripts）と popup.html（<script>）の両方から読み込む共通処理。
 
 const TOTP_STEP = 30;
+
+/** 画面の文言（_locales の messages.json）。Chrome の言語設定で日本語・英語が切り替わる */
+function t(key, subs) {
+  const msg = typeof chrome !== "undefined" && chrome.i18n ? chrome.i18n.getMessage(key, subs) : "";
+  return msg || key;
+}
 const TOTP_DIGITS = 6;
 
 // ---- URL ----
@@ -10,9 +16,9 @@ const TOTP_DIGITS = 6;
 function validateHttpsUrl(inputUrl) {
   let url;
   try { url = new URL(inputUrl); } catch (_) {
-    throw new Error("URLの形式が正しくありません。");
+    throw new Error(t("errInvalidUrl"));
   }
-  if (url.protocol !== "https:") throw new Error("httpsのURLのみ登録できます。");
+  if (url.protocol !== "https:") throw new Error(t("errHttpsOnly"));
   return url;
 }
 
@@ -49,20 +55,20 @@ function parseSecretInput(raw) {
   if (/^otpauth:/i.test(input)) {
     let url;
     try { url = new URL(input); } catch (_) {
-      throw new Error("otpauth:// のURIを読み取れませんでした。");
+      throw new Error(t("errOtpauthParse"));
     }
     if (url.host.toLowerCase() !== "totp") {
-      throw new Error("TOTP（otpauth://totp/...）のURIだけ登録できます。");
+      throw new Error(t("errOtpauthTotpOnly"));
     }
     const p = url.searchParams;
     const algorithm = (p.get("algorithm") || "SHA1").toUpperCase();
     const digits = Number(p.get("digits") || TOTP_DIGITS);
     const period = Number(p.get("period") || TOTP_STEP);
     if (algorithm !== "SHA1" || digits !== TOTP_DIGITS || period !== TOTP_STEP) {
-      throw new Error("6桁・30秒・SHA1のTOTPだけに対応しています。");
+      throw new Error(t("errUnsupportedParams"));
     }
     secret = p.get("secret") || "";
-    if (!secret) throw new Error("URIにシークレットキー（secret）がありません。");
+    if (!secret) throw new Error(t("errUriNoSecret"));
     const path = decodeURIComponent(url.pathname.replace(/^\/+/, ""));
     const issuer = p.get("issuer") || "";
     label = path || issuer;
@@ -71,7 +77,7 @@ function parseSecretInput(raw) {
 
   const normalized = secret.replace(/[\s-]+/g, "").replace(/=+$/g, "").toUpperCase();
   if (!/^[A-Z2-7]+$/.test(normalized)) {
-    throw new Error("シークレットキーに無効な文字が含まれています（Base32形式: A-Z, 2-7）。");
+    throw new Error(t("errBase32"));
   }
   return { secret: normalized, label };
 }
@@ -134,5 +140,5 @@ function totpRemaining() {
 
 // Node でのテスト用
 if (typeof module !== "undefined") {
-  module.exports = { validateHttpsUrl, createOriginPermission, createMatchPattern, urlMatchesAccount, parseSecretInput, base32ToBytes, generateTotp, currentTotp };
+  module.exports = { t, validateHttpsUrl, createOriginPermission, createMatchPattern, urlMatchesAccount, parseSecretInput, base32ToBytes, generateTotp, currentTotp };
 }

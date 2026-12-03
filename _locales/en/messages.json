@@ -1,0 +1,170 @@
+{
+  "extName": {
+    "message": "TOTP Autofill"
+  },
+  "extDescription": {
+    "message": "Shows your one-time passwords (TOTP) and fills them into the sign-in page you choose. Keys stay on this device."
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "addAccountButton": {
+    "message": "+ Add account"
+  },
+  "addAccountTitle": {
+    "message": "Add account"
+  },
+  "editAccountTitle": {
+    "message": "Edit account"
+  },
+  "labelName": {
+    "message": "Account name"
+  },
+  "placeholderName": {
+    "message": "e.g. Work email"
+  },
+  "labelSecret": {
+    "message": "TOTP secret key"
+  },
+  "secretPlaceholder": {
+    "message": "Base32 key or otpauth://..."
+  },
+  "secretHint": {
+    "message": "Paste the key shown when you set up two-step verification (Base32), or the content of its QR code (otpauth://totp/...)."
+  },
+  "secretSavedPlaceholder": {
+    "message": "Saved (enter only to change)"
+  },
+  "secretSavedHint": {
+    "message": "The secret key is saved. Enter a new key (or otpauth:// URI) only if you want to change it."
+  },
+  "labelUrl": {
+    "message": "Page to autofill (URL)"
+  },
+  "urlHint": {
+    "message": "The URL of the page where you enter the verification code (https only). The current tab's URL is filled in for you."
+  },
+  "labelSelector": {
+    "message": "Input field selector (optional)"
+  },
+  "selectorHint": {
+    "message": "Leave blank to find the code field automatically. Enter a CSS selector (e.g. #otp) only if that does not work."
+  },
+  "autofillEnabled": {
+    "message": "Enable autofill"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "deleteAccount": {
+    "message": "Delete this account"
+  },
+  "copyTitle": {
+    "message": "Click to copy the code"
+  },
+  "qrTitle": {
+    "message": "Show QR code (to add it to an authenticator app on your phone)"
+  },
+  "copied": {
+    "message": "Copied!"
+  },
+  "error": {
+    "message": "Error"
+  },
+  "emptyAccounts1": {
+    "message": "No accounts yet."
+  },
+  "emptyAccounts2": {
+    "message": "Add one from Settings (top right)."
+  },
+  "noAccounts": {
+    "message": "No accounts."
+  },
+  "remaining": {
+    "message": "$SEC$ s left",
+    "placeholders": {
+      "sec": {
+        "content": "$1",
+        "example": "25"
+      }
+    }
+  },
+  "commError": {
+    "message": "Could not talk to the extension."
+  },
+  "codeError": {
+    "message": "Could not get the codes."
+  },
+  "edit": {
+    "message": "Edit"
+  },
+  "urlRequired": {
+    "message": "Enter the URL of the page to autofill."
+  },
+  "permissionDenied": {
+    "message": "Access to the site was not allowed, so the account was not saved."
+  },
+  "saved": {
+    "message": "Saved."
+  },
+  "saveError": {
+    "message": "Something went wrong while saving."
+  },
+  "errorPrefix": {
+    "message": "Error: $MSG$",
+    "placeholders": {
+      "msg": {
+        "content": "$1",
+        "example": "Network error"
+      }
+    }
+  },
+  "deleteConfirm": {
+    "message": "Delete this account?\nThis cannot be undone."
+  },
+  "deleted": {
+    "message": "Account deleted."
+  },
+  "deleteError": {
+    "message": "Something went wrong while deleting."
+  },
+  "qrError": {
+    "message": "Could not create the QR code."
+  },
+  "qrTooLong": {
+    "message": "Could not create the QR code (the data is too long)."
+  },
+  "secretNotSet": {
+    "message": "No secret key"
+  },
+  "accountGone": {
+    "message": "This account has been deleted."
+  },
+  "secretRequired": {
+    "message": "Enter the secret key."
+  },
+  "errInvalidUrl": {
+    "message": "The URL is not valid."
+  },
+  "errHttpsOnly": {
+    "message": "Only https URLs can be used."
+  },
+  "errOtpauthParse": {
+    "message": "Could not read the otpauth:// URI."
+  },
+  "errOtpauthTotpOnly": {
+    "message": "Only TOTP URIs (otpauth://totp/...) are supported."
+  },
+  "errUnsupportedParams": {
+    "message": "Only 6-digit, 30-second, SHA1 TOTP is supported."
+  },
+  "errUriNoSecret": {
+    "message": "The URI has no secret."
+  },
+  "errBase32": {
+    "message": "The secret key has invalid characters (Base32: A-Z, 2-7)."
+  }
+}

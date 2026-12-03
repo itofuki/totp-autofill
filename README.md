@@ -1,10 +1,12 @@
-# TOTP Autofill — Chrome拡張機能
+# TOTP Autofill
 
-TOTPシークレットキーからワンタイムパスワードを生成し、指定したWebページの入力欄に自動入力するChrome拡張機能です。設定画面はpopup内に内蔵されており、別タブは開きません。複数のアカウントを登録できます。
+ワンタイムパスワード（TOTP）を表示し、指定したログインページの入力欄に自動で入力する Chrome 拡張機能です。キーはこの端末の中だけに保存し、外部には一切送りません。画面は日本語と英語に対応しています（Chrome の言語設定で切り替わります）。
 
-- プライバシーポリシー: https://itofuki.github.io/totp-autofill/privacy-policy.html
-- ご質問・不具合の報告: [Issues](https://github.com/itofuki/totp-autofill/issues)
-- 動作を試すテスト用ページ: https://itofuki.github.io/totp-autofill/demo.html （テスト用シークレットキー `JBSWY3DPEHPK3PXP`）
+A Chrome extension that shows your one-time passwords (TOTP) and fills them into the sign-in page you choose. Keys stay on your device and are never sent anywhere. Available in English and Japanese. [English summary below](#english).
+
+- プライバシーポリシー / Privacy policy: https://itofuki.github.io/totp-autofill/privacy-policy.html
+- 動作を試すテスト用ページ / Test page: https://itofuki.github.io/totp-autofill/demo.html （テスト用シークレットキー / test secret `JBSWY3DPEHPK3PXP`）
+- ご質問・不具合の報告 / Questions and bug reports: [Issues](https://github.com/itofuki/totp-autofill/issues)
 
 ---
 
@@ -13,9 +15,10 @@ TOTPシークレットキーからワンタイムパスワードを生成し、�
 ```
 totp_autofill_extension/
 ├─ manifest.json      — 拡張機能の定義 (Manifest V3)
-├─ shared.js          — 共通処理（TOTP生成・シークレットキー/URLの読み取り）。service worker と popup の両方で使う
+├─ _locales/          — 画面の文言（ja: 日本語, en: 英語）
+├─ shared.js          — 共通処理（TOTP生成・シークレットキー/URLの読み取り・文言）。service worker と popup の両方で使う
 ├─ service_worker.js  — 設定の保存・content script の登録・コードの受け渡し
-├─ content.js         — 対象ページへの自動入力処理
+├─ content.js         — 対象ページへの自動入力処理（入力欄の自動検出を含む）
 ├─ popup.html         — popup画面HTML（コード表示＋設定画面）
 ├─ popup.js           — popup画面ロジック
 ├─ qrcode.js          — QRコードの描画（スマホの認証アプリへ移す用）
@@ -26,12 +29,11 @@ totp_autofill_extension/
 
 ---
 
-## Chromeへの読み込み方法
+## 開発中の読み込み方法
 
 1. `chrome://extensions` を開く
 2. 右上の「デベロッパーモード」をONにする
-3. 「パッケージ化されていない拡張機能を読み込む」をクリックする
-4. このフォルダ（`totp_autofill_extension/`）を選択する
+3. 「パッケージ化されていない拡張機能を読み込む」をクリックし、このフォルダを選ぶ
 
 ファイルを更新したときは、`chrome://extensions` でこの拡張機能の再読み込みボタン（↻）を押してください。
 
@@ -39,15 +41,25 @@ totp_autofill_extension/
 
 ## アカウントの追加方法
 
-1. Chrome拡張機能アイコンをクリックする
+1. 確認コードを入力するページ（2段階認証のページ）を開いた状態で、拡張機能アイコンをクリックする
 2. 右上の歯車（設定）を押し、「＋ アカウントを追加」を押す
 3. **TOTPシークレットキー** を入力する。次のどちらでもよい
    - Base32形式のキー（例: `JBSW Y3DP EHPK 3PXP`。空白やハイフンは無視されます）
    - 2段階認証の設定で出るQRコードの中身（`otpauth://totp/...?secret=...`）。アカウント名が空なら、URIの名前が入ります
-4. **自動入力対象URL** と **入力欄セレクタ** を入力する（LMS用の値が最初から入っています）
-5. 「保存」を押し、ブラウザの権限確認ダイアログで「許可」を選ぶ
+4. **自動入力するページのURL** を確かめる（今開いているページのURLが最初に入ります）
+5. **入力欄セレクタ** はふつう空欄のままでよい（コードの入力欄を自動で探します）。うまく入らないときだけ CSS セレクタ（例: `#otp`）を入れる
+6. 「保存」を押し、ブラウザの権限確認ダイアログで「許可」を選ぶ
 
 対応しているのは 6桁・30秒・SHA1 のTOTPです（ほとんどのサービスがこの形式です）。
+
+### 入力欄の自動検出
+
+入力欄セレクタが空のときは、次の順で入力欄を探します。
+
+1. `autocomplete="one-time-code"` の入力欄
+2. id・name・placeholder などに `otp`・`2fa`・`mfa`・`verification`・`code`・`token`・「確認コード」などを含む入力欄（郵便番号・クーポンなどは除く）
+
+見えていない・無効な入力欄には入れません。
 
 ---
 
@@ -62,7 +74,7 @@ totp_autofill_extension/
 ### 設定画面
 
 - 登録したアカウントの一覧と「編集」
-- 編集画面: アカウント名・シークレットキー（保存済みの場合は変更するときだけ入力）・自動入力対象URL・入力欄セレクタ・自動入力ON/OFF・保存・アカウント削除
+- 編集画面: アカウント名・シークレットキー（保存済みの場合は変更するときだけ入力）・自動入力するページのURL・入力欄セレクタ・自動入力ON/OFF・保存・アカウント削除
 
 ---
 
@@ -75,28 +87,17 @@ totp_autofill_extension/
 
 ---
 
-## LMSで使う場合の設定例
+## セキュリティ
 
-| 項目 | 値 |
-|---|---|
-| 自動入力対象URL | `https://lms-tokyo.iput.ac.jp/admin/tool/mfa/auth.php` |
-| 入力欄セレクタ | `#id_verificationcode` |
-
----
-
-## セキュリティ上の注意
-
-**重要: 以下を必ずお読みください。**
-
-- この拡張機能はTOTPシークレットキーをブラウザ内（`chrome.storage.local`）に保存します。そのため、**2段階認証の安全性を下げる可能性があります**。
-- **共用PCでは使用しないでください。** ChromeプロファイルやPCが第三者に操作されると、認証コードを生成される可能性があります。
-- **利用先サービスや大学の規約に反しない範囲で使用してください。**
+- この拡張機能はTOTPシークレットキーをブラウザ内（`chrome.storage.local`）に保存します。そのため、**2段階認証の安全性を下げる可能性があります**。**共用PCでは使用しないでください。**
+- **利用先サービスや所属先の規約に反しない範囲で使用してください。**
 - 外部へのAPI通信は一切行いません。TOTPコードおよびシークレットキーはコンソールに出力されません。
 - シークレットキーを扱うのは service worker だけです。
   - 保存領域は拡張機能自身の画面からしか読めないようにしています（ページ上で動く content script からは読めません）。
   - content script が受け取れるのは、そのページ用の今のコードと入力欄セレクタだけです。設定の変更・削除・一覧の取得はできません。
   - popup にもシークレットキーそのものは渡さず、QRコードを表示するときだけその中身を受け取ります。
-- アカウントを削除したりURLを変えたりして使わなくなったサイトの権限は、自動で外します。
+- サイトの権限は、アカウントを保存するときにそのサイトの分だけ求めます。使わなくなったサイトの権限は自動で外します。
+- 今開いているタブのURLは、アカウントを追加する画面の初期値にするためだけに読みます（`activeTab`）。
 
 ---
 
@@ -109,18 +110,13 @@ totp_autofill_extension/
 
 ---
 
-## 動作確認チェックリスト
+## English
 
-- [ ] 拡張機能をChromeに読み込める（ツールバーに鍵のアイコンが出る）
-- [ ] popup内の歯車で設定画面へ、×・＜で戻れる
-- [ ] 新しいアカウントはシークレットキーなしでは保存できない
-- [ ] `otpauth://` のURIを貼るとキーとアカウント名が入る
-- [ ] 対象URLのホスト権限を要求できる
-- [ ] 対象URLで6桁コードが自動入力される（入力欄があとから出るページでも）
-- [ ] 入力欄に値がある場合は上書きしない
-- [ ] 入れたコードが30秒ごとに新しいコードに入れ替わる
-- [ ] popupでコード・残り秒数・プログレスバーが表示され、カードを押すとコピーできる
-- [ ] QRボタンでQRコードが表示される
-- [ ] アカウントを削除できる
-- [ ] 不正なCSSセレクタを設定しても拡張機能全体が落ちない
-- [ ] 自動送信が行われない
+**TOTP Autofill** shows your one-time passwords and fills them into the sign-in page you choose.
+
+- **Add an account**: open the page where you enter the verification code, click the extension icon → gear → "+ Add account". Paste the Base32 secret key or the `otpauth://totp/...` URI from the setup QR code. The current tab's URL is filled in for you. Leave the input field selector blank to detect the code field automatically.
+- **Autofill**: on the registered page, the current code is filled in right away and refreshed each time it changes, as long as you have not edited it. The form is never submitted for you.
+- **Popup**: shows each account's code and the seconds left. Click a card to copy the code, or the QR button to move the key to an authenticator app on your phone.
+- **Privacy**: keys are stored only in `chrome.storage.local` on your device. The extension makes no network requests. Only the service worker reads the keys; content scripts receive just the current code for their page.
+- **Limits**: 6-digit, 30-second, SHA1 TOTP only; https pages only.
+- **Caution**: storing keys in the browser can weaken two-step verification. Do not use it on shared computers.

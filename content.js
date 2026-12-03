@@ -30,7 +30,30 @@
     }
   }
 
+  function isUsable(el) {
+    if (!(el instanceof HTMLInputElement) || el.disabled || el.readOnly) return false;
+    if (!["text", "tel", "number", "password", ""].includes(el.type)) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden";
+  }
+
+  // コードの入力欄らしい名前（id・name・autocomplete・placeholder・aria-label に含まれる語）
+  const CODE_HINT = /one-time-code|otp|totp|2fa|mfa|two.?factor|verif|auth.*code|security.?code|token|passcode|code|確認コード|認証コード|ワンタイム/i;
+  const NOT_CODE = /postal|zip|coupon|promo|country|area|captcha|search/i;
+
+  /** セレクタが空のとき、コードの入力欄を自動で探す */
+  function autoDetectInput() {
+    const otc = Array.from(document.querySelectorAll('input[autocomplete="one-time-code"]')).find(isUsable);
+    if (otc) return otc;
+    return Array.from(document.querySelectorAll("input")).find(el => {
+      if (!isUsable(el)) return false;
+      const text = [el.id, el.name, el.autocomplete, el.placeholder, el.getAttribute("aria-label")].filter(Boolean).join(" ");
+      return CODE_HINT.test(text) && !NOT_CODE.test(text);
+    }) || null;
+  }
+
   function findInput(selector) {
+    if (!selector) return autoDetectInput();
     try {
       return document.querySelector(selector);
     } catch (_) {

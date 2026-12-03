@@ -79,16 +79,17 @@ const handlers = {
     const accounts = await getAccounts();
     const matched = accounts.find(acc => urlMatchesAccount(sender.url, acc));
     if (!matched) return { ok: false, error: "No account matches this URL." };
-    if (!matched.secret) return { ok: false, error: "シークレットキー未設定" };
+    if (!matched.secret) return { ok: false, error: t("secretNotSet") };
     const { code, remaining } = await currentTotp(matched.secret);
-    return { ok: true, code, remaining, inputSelector: matched.inputSelector || "#id_verificationcode" };
+    // inputSelector が空なら、content script が入力欄を自動で探す
+    return { ok: true, code, remaining, inputSelector: matched.inputSelector || "" };
   },
 
   // popup: 全アカウントのコードを返す
   async GET_ALL_TOTP_FOR_POPUP() {
     const accounts = await getAccounts();
     const results = await Promise.all(accounts.map(async (acc) => {
-      if (!acc.secret) return { id: acc.id, name: acc.name, ok: false, error: "シークレットキー未設定" };
+      if (!acc.secret) return { id: acc.id, name: acc.name, ok: false, error: t("secretNotSet") };
       try {
         const { code, remaining } = await currentTotp(acc.secret);
         return { id: acc.id, name: acc.name, ok: true, code, remaining };
@@ -107,7 +108,7 @@ const handlers = {
   // popup: スマホの認証アプリに移すための QR コードの中身
   async GET_OTPAUTH_URI(message) {
     const acc = (await getAccounts()).find(a => a.id === message.id);
-    if (!acc || !acc.secret) return { ok: false, error: "シークレットキー未設定" };
+    if (!acc || !acc.secret) return { ok: false, error: t("secretNotSet") };
     const issuer = "TOTP Autofill";
     const name = acc.name || acc.targetUrl || acc.id;
     const label = encodeURIComponent(`${issuer}:${name}`);
@@ -122,16 +123,16 @@ const handlers = {
     const matchPattern = createMatchPattern(targetUrl);
     const accounts = await getAccounts();
     const existing = id ? accounts.find(a => a.id === id) : null;
-    if (id && !existing) return { ok: false, error: "このアカウントは削除されています。" };
+    if (id && !existing) return { ok: false, error: t("accountGone") };
 
     const parsed = parseSecretInput(totpSecret);
     const secret = parsed ? parsed.secret : (existing ? existing.secret : null);
-    if (!secret) return { ok: false, error: "シークレットキーを入力してください。" };
+    if (!secret) return { ok: false, error: t("secretRequired") };
 
     const newId = existing ? existing.id : (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
     const updatedAccount = {
       id: newId,
-      name: name || (parsed && parsed.label) || targetUrl,
+      name: name || (parsed && parsed.label) || new URL(targetUrl).hostname,
       secret,
       targetUrl,
       inputSelector,
