@@ -103,9 +103,9 @@
 
     /* ---- サイトのアイコン ---- */
     .site-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       flex: none;
       display: flex;
       align-items: center;
@@ -113,7 +113,7 @@
       background: #f1f3f8;
       border: 1px solid var(--line);
     }
-    .site-icon img { width: 20px; height: 20px; display: block; }
+    .site-icon img { width: 18px; height: 18px; display: block; }
 
     /* ---- コードのカード（1 行） ---- */
     .list { display: flex; flex-direction: column; gap: 8px; }
@@ -121,13 +121,13 @@
     /* 列の幅を決めておき、コードの幅（フォントで変わる）に関係なくピンの位置をそろえる */
     .card {
       display: grid;
-      grid-template-columns: 34px minmax(0, 1fr) 96px 30px;
+      grid-template-columns: 32px minmax(0, 1fr) 90px 28px 24px;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 11px 10px;
+      padding: 11px 4px 11px 9px;
       cursor: pointer;
       transition: border-color .15s, box-shadow .15s, background .15s;
     }
@@ -139,16 +139,16 @@
     .card-name span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-pin {
       flex: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       color: #c2c7d3;
       transition: background .12s, color .12s;
     }
-    .card-pin .icon { width: 14px; height: 14px; }
+    .card-pin .icon { width: 15px; height: 15px; }
     .card:hover .card-pin { color: #8d93a3; }
     .card-pin:hover { background: var(--accent-soft); color: var(--brand) !important; }
     .card-pin.on { color: var(--brand); }
@@ -158,7 +158,7 @@
     .code {
       text-align: right;
       white-space: nowrap;
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 700;
       letter-spacing: 0;
       line-height: 1.1;
@@ -175,8 +175,8 @@
     .card .error-code .icon { width: 14px; height: 14px; flex: none; }
 
     /* 残り時間のリング */
-    .ring { position: relative; width: 30px; height: 30px; flex: none; }
-    .ring svg { width: 30px; height: 30px; transform: rotate(-90deg); }
+    .ring { position: relative; width: 28px; height: 28px; flex: none; }
+    .ring svg { width: 28px; height: 28px; transform: rotate(-90deg); }
     .ring .track { fill: none; stroke: #e7eaf3; stroke-width: 3.6; }
     .ring .progress { fill: none; stroke: var(--accent); stroke-width: 3.6; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke .2s; }
     .ring .progress.no-anim { transition: none; }

@@ -221,7 +221,7 @@ async function copyCode(state) {
   state.copiedTimer = setTimeout(() => state.card.classList.remove("copied"), 1800);
 }
 
-/** ピン留めのボタン（名前の右。留めていないときは薄い線、留めているときは塗りつぶし） */
+/** ピン留めのボタン（カードの右端。留めていないときは薄い線、留めているときは塗りつぶし） */
 function pinButton(acc) {
   const btn = el("button", "card-pin" + (acc.pinned ? " on" : ""));
   const label = t(acc.pinned ? "unpin" : "pin");
@@ -251,7 +251,7 @@ function buildCard(acc, remaining) {
 
   const title = el("div", "card-title");
   const name = el("div", "card-name");
-  name.append(el("span", "", acc.name || acc.id), pinButton(acc));
+  name.append(el("span", "", acc.name || acc.id));
   title.append(name);
   if (acc.host) title.append(el("div", "card-host", acc.host));
   card.append(siteIcon(acc.targetUrl), title);
@@ -265,13 +265,14 @@ function buildCard(acc, remaining) {
     // 押すと編集画面へ（キーを入れ直せる）
     card.title = t("fixInEdit");
     card.addEventListener("click", openEditById.bind(null, acc.id));
+    card.append(pinButton(acc));
     return card;
   }
 
   const codeEl = el("div", "code");
   setCode(codeEl, acc.code);
   const ring = buildRing();
-  card.append(codeEl, ring);
+  card.append(codeEl, ring, pinButton(acc));
   card.title = t("copyTitle");
 
   const state = { card, codeEl, ring, copiedTimer: null, currentCode: acc.code, pinned: !!acc.pinned };
