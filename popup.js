@@ -444,8 +444,13 @@ async function renderSettingsAccountList() {
 document.getElementById("addAccountBtn").addEventListener("click", () => showAccountEditView(null));
 // ファイルを選ぶ画面を出すとポップアップは閉じてしまうので、バックアップは別のタブ（オプションページ）で開く。
 // すでに開いていれば、そのタブに移る
-document.getElementById("backupBtn").addEventListener("click", () => {
-  chrome.runtime.openOptionsPage();
+document.getElementById("backupBtn").addEventListener("click", async () => {
+  try {
+    await chrome.runtime.openOptionsPage();
+  } catch (_) {
+    // オプションページが使えないとき（manifest を変えたあと拡張機能を再読み込みしていない など）は、直接開く
+    await chrome.tabs.create({ url: chrome.runtime.getURL("backup.html") });
+  }
   window.close();
 });
 document.getElementById("backFromSettingsBtn").addEventListener("click", showCodeView);
