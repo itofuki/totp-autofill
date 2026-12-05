@@ -132,6 +132,7 @@
       transition: border-color .15s, box-shadow .15s, background .15s;
     }
     .card:hover { border-color: #c6cdea; box-shadow: 0 2px 10px rgba(31,47,115,.08); }
+    .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
     .card.copied { border-color: #9fd6b5; background: var(--ok-soft); }
 
     .card-title { flex: 1; min-width: 0; }
@@ -214,6 +215,9 @@
     .row .off-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #eceef3; color: #6b7182; font-size: 10px; font-weight: 600; line-height: 16px; vertical-align: 1px; }
     .row .chev { color: #a3a9b8; }
     #settingsAccountList { margin-bottom: 10px; }
+    .settings-tools { display: flex; justify-content: center; margin-top: 10px; }
+    .settings-tools .link-btn { color: var(--muted); }
+    .settings-tools .link-btn:hover { color: var(--brand); }
     .muted-note { color: var(--muted); text-align: center; padding: 18px 0 12px; }
 
     /* ---- Form ---- */
@@ -268,8 +272,10 @@
     .link-btn[hidden] { display: none; }
     .link-btn:hover { background: var(--accent-soft); }
     .link-btn .icon { width: 15px; height: 15px; }
-    .hint.error { color: var(--danger); display: flex; align-items: flex-start; gap: 4px; }
-    .hint.error .icon { width: 13px; height: 13px; flex: none; margin-top: 1px; }
+    .hint.error, .hint.warn { color: var(--danger); display: flex; align-items: flex-start; gap: 4px; }
+    .hint.warn { color: #8a5a00; }
+    .hint.warn .icon { color: #c77d00; }
+    .hint.error .icon, .hint.warn .icon { width: 13px; height: 13px; flex: none; margin-top: 1px; }
     input[aria-invalid="true"], input[aria-invalid="true"]:focus { border-color: var(--danger); }
     input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(220,38,38,.14); }
 
@@ -356,8 +362,8 @@
     .toast .icon { width: 16px; height: 16px; color: #7ee2a8; }
     @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-    /* ---- QR modal ---- */
-    #qrOverlay {
+    /* ---- QR コード・確認の画面（上に重ねる） ---- */
+    .overlay {
       position: fixed;
       inset: 0;
       background: rgba(20, 24, 40, .5);
@@ -369,6 +375,22 @@
       padding: 12px;
       overflow-y: auto;
     }
+    .overlay.center { align-items: center; }
+    .dialog {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(0,0,0,.28);
+      padding: 16px 16px 14px;
+      width: 100%;
+    }
+    .dialog-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .dialog-body { font-size: 12.5px; line-height: 1.6; color: #3a3f50; overflow-wrap: anywhere; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .dialog-actions .btn { height: 36px; padding: 0 14px; }
+    .btn.plain { color: #3a3f50; }
+    .btn.plain:hover:not(:disabled) { background: #eef0f5; }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.danger:hover:not(:disabled) { background: #b42d23; }
     .qr-modal {
       background: #fff;
       border-radius: 16px;
@@ -417,6 +439,9 @@
 
     <div id="settingsAccountList" class="list"></div>
     <button id="addAccountBtn" class="btn ghost block"><span data-icon="plus"></span><span data-i18n="addAccountTitle"></span></button>
+    <div class="settings-tools">
+      <button id="backupBtn" class="link-btn" type="button"><span data-icon="archive"></span><span data-i18n="backupOpen"></span></button>
+    </div>
   </section>
 
   <!-- ===== アカウントの追加・編集 ===== -->
@@ -477,7 +502,7 @@
   </section>
 
   <!-- ===== QR コード ===== -->
-  <div id="qrOverlay" hidden>
+  <div id="qrOverlay" class="overlay" hidden>
     <div class="qr-modal" role="dialog" aria-labelledby="qrTitle">
       <div class="qr-head">
         <span id="qrTitle" data-i18n="qrModalTitle"></span>
@@ -487,6 +512,18 @@
       <canvas id="qrCanvas"></canvas>
       <p id="qrError" hidden></p>
       <p class="qr-warn"><span data-icon="alert"></span><span data-i18n="qrWarning"></span></p>
+    </div>
+  </div>
+
+  <!-- ===== 確認（削除・保存せずに戻る など） ===== -->
+  <div id="confirmOverlay" class="overlay center" hidden>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+      <div class="dialog-title" id="confirmTitle"></div>
+      <p class="dialog-body" id="confirmBody"></p>
+      <div class="dialog-actions">
+        <button id="confirmCancelBtn" class="btn plain" type="button"></button>
+        <button id="confirmOkBtn" class="btn primary" type="button"></button>
+      </div>
     </div>
   </div>
 

@@ -98,9 +98,6 @@
       }
     }
   },
-  "deleteConfirm": {
-    "message": "Delete this account?\nThis cannot be undone."
-  },
   "deleted": {
     "message": "Account deleted."
   },
@@ -203,5 +200,163 @@
   },
   "fixInEdit": {
     "message": "Click to fix it in the edit screen"
+  },
+  "deleteConfirmTitle": {
+    "message": "Delete this account?"
+  },
+  "deleteConfirmBody": {
+    "message": "\"$NAME$\" will be deleted. This cannot be undone. If it isn't registered in another authenticator app, you may be unable to sign in to this site.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "deleteOk": {
+    "message": "Delete"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "discardTitle": {
+    "message": "Leave without saving?"
+  },
+  "discardBody": {
+    "message": "Your changes will be lost."
+  },
+  "discardOk": {
+    "message": "Discard changes"
+  },
+  "keepEditing": {
+    "message": "Keep editing"
+  },
+  "urlConflictOtherWins": {
+    "message": "\"$OTHER$\" also fills this page. \"$USED$\" will be filled here. To fill this account instead, turn off autofill for \"$USED$\".",
+    "placeholders": {
+      "other": {
+        "content": "$1"
+      },
+      "used": {
+        "content": "$2"
+      }
+    }
+  },
+  "urlConflictSelfWins": {
+    "message": "\"$OTHER$\" also fills this page. This account's code will be filled here.",
+    "placeholders": {
+      "other": {
+        "content": "$1"
+      }
+    }
+  },
+  "urlConflictTitle": {
+    "message": "Another account fills this page"
+  },
+  "saveAnyway": {
+    "message": "Save anyway"
+  },
+  "backupOpen": {
+    "message": "Backup & restore"
+  },
+  "backupExportHeading": {
+    "message": "Create a backup"
+  },
+  "backupExportBody": {
+    "message": "Saves all accounts (including secret keys) to one file encrypted with a password. Use it when you change computers or reinstall Chrome."
+  },
+  "backupPassword": {
+    "message": "Password (8+ characters)"
+  },
+  "backupPasswordConfirm": {
+    "message": "Confirm password"
+  },
+  "backupPasswordNote": {
+    "message": "Without this password the backup can't be restored. Keep it somewhere other than the file."
+  },
+  "backupFileWarning": {
+    "message": "Anyone who knows the password can take the keys out of this file. Don't share it or put it in a shared folder."
+  },
+  "backupExportButton": {
+    "message": "Download backup"
+  },
+  "backupExported": {
+    "message": "Saved $COUNT$ account(s) to the backup file.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupPasswordShort": {
+    "message": "Use at least 8 characters for the password."
+  },
+  "backupPasswordMismatch": {
+    "message": "The passwords don't match."
+  },
+  "backupNothing": {
+    "message": "There are no accounts to back up."
+  },
+  "backupImportHeading": {
+    "message": "Restore from a backup"
+  },
+  "backupImportBody": {
+    "message": "Choose the backup file and enter its password. Accounts you already have are kept; only missing ones are added."
+  },
+  "backupFile": {
+    "message": "Backup file"
+  },
+  "backupFileRequired": {
+    "message": "Choose a backup file."
+  },
+  "backupPasswordRequired": {
+    "message": "Enter the password."
+  },
+  "backupOpenButton": {
+    "message": "Open file"
+  },
+  "backupPreview": {
+    "message": "Found $COUNT$ account(s).",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupAlready": {
+    "message": "Already added"
+  },
+  "backupImportButton": {
+    "message": "Add $COUNT$ account(s)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupNothingNew": {
+    "message": "All accounts are already added. Nothing to restore."
+  },
+  "backupImported": {
+    "message": "Added $COUNT$ account(s).",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupBadFile": {
+    "message": "This file can't be read as a backup."
+  },
+  "backupWrongPassword": {
+    "message": "Wrong password, or the file is damaged."
+  },
+  "backupPermissionDenied": {
+    "message": "Restore cancelled because site access wasn't allowed."
+  },
+  "backupWorking": {
+    "message": "Working…"
+  },
+  "backupPasswordPlain": {
+    "message": "Password"
   }
 }

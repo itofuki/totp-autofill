@@ -21,6 +21,7 @@ const ICON_PATHS = {
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+  archive: '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
 };
 
@@ -112,6 +113,7 @@ const cardState = {};
 function showView(view) {
   for (const v of [codeView, settingsView, accountEditView]) v.hidden = v !== view;
   qrOverlay.hidden = true;
+  closeConfirm(false);
   window.scrollTo(0, 0);
 }
 
@@ -182,6 +184,52 @@ qrOverlay.addEventListener("click", (e) => { if (e.target === qrOverlay) closeQr
 document.getElementById("qrCloseBtn").addEventListener("click", closeQrView);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !qrOverlay.hidden) closeQrView(); });
 
+// ---- 確認の画面（Chrome 標準の confirm() はポップアップでは閉じてしまうことがあるので使わない） ----
+
+const confirmOverlay   = document.getElementById("confirmOverlay");
+const confirmTitle     = document.getElementById("confirmTitle");
+const confirmBody      = document.getElementById("confirmBody");
+const confirmOkBtn     = document.getElementById("confirmOkBtn");
+const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+let confirmResolve = null;
+let confirmReturnFocus = null;
+
+/** 確認の画面を出して、OK なら true を返す。danger のときは OK ボタンを赤にする */
+function askConfirm({ title, body, ok, cancel = t("cancel"), danger = false }) {
+  closeConfirm(false);
+  confirmTitle.textContent = title;
+  confirmBody.textContent = body || "";
+  confirmBody.hidden = !body;
+  confirmOkBtn.textContent = ok;
+  confirmOkBtn.className = "btn " + (danger ? "danger" : "primary");
+  confirmCancelBtn.textContent = cancel;
+  confirmReturnFocus = document.activeElement;
+  confirmOverlay.hidden = false;
+  confirmCancelBtn.focus(); // 間違えて Enter を押しても、取り返しのつかない方にはしない
+  return new Promise(resolve => { confirmResolve = resolve; });
+}
+
+function closeConfirm(result) {
+  if (confirmOverlay.hidden) return;
+  confirmOverlay.hidden = true;
+  const resolve = confirmResolve;
+  confirmResolve = null;
+  if (confirmReturnFocus && document.contains(confirmReturnFocus)) confirmReturnFocus.focus();
+  if (resolve) resolve(result);
+}
+
+confirmOkBtn.addEventListener("click", () => closeConfirm(true));
+confirmCancelBtn.addEventListener("click", () => closeConfirm(false));
+confirmOverlay.addEventListener("click", (e) => { if (e.target === confirmOverlay) closeConfirm(false); });
+confirmOverlay.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.preventDefault(); closeConfirm(false); }
+  // Tab は 2 つのボタンの中で回す
+  if (e.key === "Tab") {
+    e.preventDefault();
+    (document.activeElement === confirmOkBtn ? confirmCancelBtn : confirmOkBtn).focus();
+  }
+});
+
 // ---- Code view ----
 
 const RING_C = 2 * Math.PI * 14; // リングの円周（r = 14）
@@ -231,8 +279,11 @@ function pinButton(acc) {
   btn.append(icon("pin"));
   btn.addEventListener("click", async (e) => {
     e.stopPropagation(); // カードのコピーにしない
+    const hadFocus = document.activeElement === btn;
     await chrome.runtime.sendMessage({ type: "SET_PINNED", id: acc.id, pinned: !acc.pinned });
-    refreshCodes();
+    await refreshCodes();
+    // 並びが変わってカードが作り直されても、キーボードで操作していた場所を見失わないように
+    if (hadFocus) accountListEl.querySelector(`[data-id="${CSS.escape(acc.id)}"] .card-pin`)?.focus();
   });
   return btn;
 }
@@ -242,6 +293,17 @@ async function openEditById(id) {
   const response = await chrome.runtime.sendMessage({ type: "GET_ACCOUNTS" });
   const account = response?.accounts?.find(a => a.id === id);
   if (account) showAccountEditView(account);
+}
+
+/** カードを押したときの動きを、Enter・スペースキーでもできるようにする（Tab で選べる） */
+function makeKeyboardActivatable(card, action) {
+  card.tabIndex = 0;
+  card.addEventListener("click", action);
+  card.addEventListener("keydown", (e) => {
+    if (e.target !== card || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    action();
+  });
 }
 
 /** 1 行のカード: サイトのアイコン・名前とサイト名・コード・残り時間 */
@@ -264,7 +326,7 @@ function buildCard(acc, remaining) {
     card.append(err);
     // 押すと編集画面へ（キーを入れ直せる）
     card.title = t("fixInEdit");
-    card.addEventListener("click", openEditById.bind(null, acc.id));
+    makeKeyboardActivatable(card, () => openEditById(acc.id));
     card.append(pinButton(acc));
     return card;
   }
@@ -278,7 +340,7 @@ function buildCard(acc, remaining) {
   const state = { card, codeEl, ring, copiedTimer: null, currentCode: acc.code, pinned: !!acc.pinned };
   cardState[acc.id] = state;
   setRing(state, remaining);
-  card.addEventListener("click", () => copyCode(state));
+  makeKeyboardActivatable(card, () => copyCode(state));
   return card;
 }
 
@@ -380,6 +442,11 @@ async function renderSettingsAccountList() {
 }
 
 document.getElementById("addAccountBtn").addEventListener("click", () => showAccountEditView(null));
+// ファイルを選ぶ画面を出すとポップアップは閉じてしまうので、バックアップは別のタブで開く
+document.getElementById("backupBtn").addEventListener("click", () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("backup.html") });
+  window.close();
+});
 document.getElementById("backFromSettingsBtn").addEventListener("click", showCodeView);
 
 // ---- Account edit form ----
@@ -401,6 +468,7 @@ useCurrentTabBtn.addEventListener("click", async () => {
   if (url) {
     editTargetUrlIn.value = url;
     runCheck(fieldChecks[1], false);
+    checkUrlConflict();
   } else showError(t("noCurrentTab"));
 });
 
@@ -457,10 +525,13 @@ const fieldChecks = [
   }
 ];
 
+/** 欄の下の説明を、エラー（赤）・注意（黄）・ふだんの説明のどれかにする */
 function setFieldError(field, message) {
   field.input.setAttribute("aria-invalid", message ? "true" : "false");
+  const warning = !message && field.warning ? field.warning : "";
   field.hint.classList.toggle("error", !!message);
-  if (message) field.hint.replaceChildren(icon("alert"), el("span", "", message));
+  field.hint.classList.toggle("warn", !!warning);
+  if (message || warning) field.hint.replaceChildren(icon("alert"), el("span", "", message || warning));
   else field.hint.textContent = field.hint.dataset.base || "";
 }
 
@@ -477,6 +548,48 @@ for (const field of fieldChecks) {
   field.input.addEventListener("input", () => {
     if (field.input.getAttribute("aria-invalid") === "true") runCheck(field, false);
   });
+}
+
+// ---- 同じページを自動入力するアカウントがあるとき（保存はできるが、知らせる） ----
+
+let conflictSeq = 0;
+let conflictTimer = null;
+
+/** ほかのアカウントと自動入力のページが重なっていれば、URL の欄の下に注意を出す。注意の文言を返す */
+async function checkUrlConflict() {
+  const seq = ++conflictSeq;
+  const field = fieldChecks[1];
+  let text = "";
+  if (editAutofillCheck.checked && editTargetUrlIn.value.trim() !== "") {
+    try {
+      const resp = await chrome.runtime.sendMessage({
+        type: "CHECK_URL_CONFLICT",
+        id: editAccountIdIn.value || null,
+        targetUrl: editTargetUrlIn.value.trim()
+      });
+      if (resp && resp.ok && resp.others.length > 0) {
+        const others = resp.others.join(chrome.i18n.getUILanguage().startsWith("ja") ? "、" : ", ");
+        text = resp.usedName ? t("urlConflictOtherWins", [others, resp.usedName]) : t("urlConflictSelfWins", [others]);
+      }
+    } catch (_) { /* 確かめられないときは出さない */ }
+  }
+  if (seq !== conflictSeq) return field.warning || ""; // 後から始めた確認を優先する
+  field.warning = text;
+  if (field.input.getAttribute("aria-invalid") !== "true") setFieldError(field, "");
+  return text;
+}
+
+editTargetUrlIn.addEventListener("input", () => {
+  clearTimeout(conflictTimer);
+  conflictTimer = setTimeout(checkUrlConflict, 300);
+});
+editAutofillCheck.addEventListener("change", checkUrlConflict);
+
+// ---- 編集中かどうか（保存せずに戻るときに確かめる） ----
+
+let formBaseline = "";
+function formSnapshot() {
+  return JSON.stringify([editNameIn.value, editSecretIn.value, editTargetUrlIn.value, editInputSelectorIn.value, editAutofillCheck.checked]);
 }
 
 /** 保存の前に全部の欄を確かめる。問題があれば最初の欄に移って false */
@@ -506,7 +619,9 @@ function loadEditForm(account) {
     // 保存済みのときは、入力欄の「保存済み」の表示だけで足りるので説明は出さない
     editSecretHint.dataset.base = account.hasSecret ? "" : t("secretHint");
     editDeleteAccountBtn.hidden = false;
-    editQrBtn.hidden = !account.hasSecret;
+    editDeleteAccountBtn.dataset.name = account.name || account.targetUrl || "";
+    // キーが壊れているときは、使えない QR コードになるので出さない
+    editQrBtn.hidden = !account.secretUsable;
   } else {
     editViewTitle.textContent = t("addAccountTitle");
     editAccountIdIn.value = "";
@@ -520,16 +635,24 @@ function loadEditForm(account) {
     editQrBtn.hidden = true;
     currentTabUrl().then(url => {
       if (url && editTargetUrlIn.value === "") {
+        const untouched = formSnapshot() === formBaseline;
         editTargetUrlIn.value = url;
+        if (untouched) formBaseline = formSnapshot(); // 自動で入れた URL は「変更」に数えない
         runCheck(fieldChecks[1], false); // https 以外のページなら、ここで知らせる
+        checkUrlConflict();
       }
     });
   }
   editUrlHint.dataset.base = t("urlHint");
   editSelectorHint.dataset.base = t("selectorHint");
-  for (const field of fieldChecks) setFieldError(field, "");
+  for (const field of fieldChecks) {
+    field.warning = "";
+    setFieldError(field, "");
+  }
   // セレクタを指定しているときだけ詳細設定を開いておく
   advancedBox.open = editInputSelectorIn.value !== "";
+  formBaseline = formSnapshot();
+  if (account) checkUrlConflict();
 }
 
 editSaveBtn.addEventListener("click", async () => {
@@ -554,6 +677,17 @@ editSaveBtn.addEventListener("click", async () => {
       return;
     }
 
+    // 同じページを自動入力するアカウントがあり、まだ注意を見ていなければ、保存の前に知らせる
+    const shownBefore = fieldChecks[1].warning || "";
+    const conflict = await checkUrlConflict();
+    if (conflict && conflict !== shownBefore) {
+      const go = await askConfirm({ title: t("urlConflictTitle"), body: conflict, ok: t("saveAnyway"), cancel: t("keepEditing") });
+      if (!go) {
+        editTargetUrlIn.focus();
+        return;
+      }
+    }
+
     const response = await chrome.runtime.sendMessage({
       type: "SAVE_ACCOUNT",
       payload: { id, name, totpSecret: rawSecret, targetUrl, inputSelector, autofillEnabled }
@@ -574,7 +708,13 @@ editSaveBtn.addEventListener("click", async () => {
 
 editDeleteAccountBtn.addEventListener("click", async () => {
   clearStatus();
-  if (!confirm(t("deleteConfirm"))) return;
+  const ok = await askConfirm({
+    title: t("deleteConfirmTitle"),
+    body: t("deleteConfirmBody", [editDeleteAccountBtn.dataset.name || ""]),
+    ok: t("deleteOk"),
+    danger: true
+  });
+  if (!ok) return;
 
   editDeleteAccountBtn.disabled = true;
   try {
@@ -592,7 +732,19 @@ editDeleteAccountBtn.addEventListener("click", async () => {
   }
 });
 
-document.getElementById("backFromEditBtn").addEventListener("click", showSettingsView);
+document.getElementById("backFromEditBtn").addEventListener("click", async () => {
+  if (formSnapshot() !== formBaseline) {
+    const leave = await askConfirm({
+      title: t("discardTitle"),
+      body: t("discardBody"),
+      ok: t("discardOk"),
+      cancel: t("keepEditing"),
+      danger: true
+    });
+    if (!leave) return;
+  }
+  showSettingsView();
+});
 editQrBtn.addEventListener("click", () => showQrView(editAccountIdIn.value, editNameIn.value));
 
 // ---- Init ----

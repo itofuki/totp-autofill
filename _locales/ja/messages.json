@@ -98,9 +98,6 @@
       }
     }
   },
-  "deleteConfirm": {
-    "message": "このアカウントを削除しますか？\nこの操作は元に戻せません。"
-  },
   "deleted": {
     "message": "アカウントを削除しました。"
   },
@@ -203,5 +200,163 @@
   },
   "fixInEdit": {
     "message": "クリックして編集画面で直す"
+  },
+  "deleteConfirmTitle": {
+    "message": "このアカウントを削除しますか？"
+  },
+  "deleteConfirmBody": {
+    "message": "「$NAME$」を削除します。元に戻せません。ほかの認証アプリに登録していない場合は、このサイトにログインできなくなることがあります。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "deleteOk": {
+    "message": "削除する"
+  },
+  "cancel": {
+    "message": "キャンセル"
+  },
+  "discardTitle": {
+    "message": "変更を保存せずに戻りますか？"
+  },
+  "discardBody": {
+    "message": "入力した内容は消えます。"
+  },
+  "discardOk": {
+    "message": "保存せずに戻る"
+  },
+  "keepEditing": {
+    "message": "編集を続ける"
+  },
+  "urlConflictOtherWins": {
+    "message": "「$OTHER$」も同じページを自動入力します。このページには「$USED$」のコードが入ります。このアカウントのコードを入れたいときは、「$USED$」の自動入力をオフにしてください。",
+    "placeholders": {
+      "other": {
+        "content": "$1"
+      },
+      "used": {
+        "content": "$2"
+      }
+    }
+  },
+  "urlConflictSelfWins": {
+    "message": "「$OTHER$」も同じページを自動入力します。このページには、このアカウントのコードが入ります。",
+    "placeholders": {
+      "other": {
+        "content": "$1"
+      }
+    }
+  },
+  "urlConflictTitle": {
+    "message": "同じページを自動入力するアカウントがあります"
+  },
+  "saveAnyway": {
+    "message": "このまま保存"
+  },
+  "backupOpen": {
+    "message": "バックアップと復元"
+  },
+  "backupExportHeading": {
+    "message": "バックアップを作る"
+  },
+  "backupExportBody": {
+    "message": "すべてのアカウント（シークレットキーを含む）を、パスワードで暗号化した1つのファイルに書き出します。パソコンを替えるときや、Chromeを入れ直すときに使います。"
+  },
+  "backupPassword": {
+    "message": "パスワード（8文字以上）"
+  },
+  "backupPasswordConfirm": {
+    "message": "パスワード（確認）"
+  },
+  "backupPasswordNote": {
+    "message": "このパスワードを忘れると復元できません。ファイルとは別の場所に控えてください。"
+  },
+  "backupFileWarning": {
+    "message": "パスワードを知っている人なら、このファイルからキーを取り出せます。人に渡したり、共有フォルダに置いたりしないでください。"
+  },
+  "backupExportButton": {
+    "message": "バックアップを書き出す"
+  },
+  "backupExported": {
+    "message": "$COUNT$件のアカウントを書き出しました。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupPasswordShort": {
+    "message": "パスワードは8文字以上にしてください。"
+  },
+  "backupPasswordMismatch": {
+    "message": "パスワードが一致しません。"
+  },
+  "backupNothing": {
+    "message": "書き出すアカウントがありません。"
+  },
+  "backupImportHeading": {
+    "message": "バックアップから復元"
+  },
+  "backupImportBody": {
+    "message": "書き出したファイルと、そのときのパスワードを入れてください。登録済みのアカウントはそのまま残し、まだないものだけを追加します。"
+  },
+  "backupFile": {
+    "message": "バックアップファイル"
+  },
+  "backupFileRequired": {
+    "message": "ファイルを選んでください。"
+  },
+  "backupPasswordRequired": {
+    "message": "パスワードを入力してください。"
+  },
+  "backupOpenButton": {
+    "message": "ファイルを開く"
+  },
+  "backupPreview": {
+    "message": "$COUNT$件のアカウントが見つかりました。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupAlready": {
+    "message": "登録済み"
+  },
+  "backupImportButton": {
+    "message": "$COUNT$件を追加する",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupNothingNew": {
+    "message": "すべて登録済みです。追加するものはありません。"
+  },
+  "backupImported": {
+    "message": "$COUNT$件のアカウントを追加しました。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupBadFile": {
+    "message": "バックアップファイルを読み取れませんでした。"
+  },
+  "backupWrongPassword": {
+    "message": "パスワードが違うか、ファイルが壊れています。"
+  },
+  "backupPermissionDenied": {
+    "message": "サイトへのアクセスが許可されなかったため、復元できませんでした。"
+  },
+  "backupWorking": {
+    "message": "処理しています…"
+  },
+  "backupPasswordPlain": {
+    "message": "パスワード"
   }
 }

@@ -33,6 +33,7 @@
 
 <h2>2. 情報の保存場所</h2>
 <p>登録した情報は、利用者の端末の Chrome の中（chrome.storage.local）にだけ保存します。開発者のサーバーやその他の外部のサーバーには保存しません。今開いているタブの URL は、利用者が保存ボタンを押してアカウントとして登録しない限り、保存しません。</p>
+<p>利用者が「バックアップと復元」でバックアップを書き出したときは、登録した情報を、利用者が決めたパスワードで暗号化したファイルとして、利用者の端末に保存します。このファイルの置き場所や扱いは利用者が決めます。本拡張機能がこのファイルをどこかへ送ることはありません。</p>
 
 <h2>3. 外部への送信</h2>
 <p>本拡張機能は、外部への通信を一切行いません。登録した情報やワンタイムパスワードを、開発者や第三者に送信・販売・共有することはありません。広告や利用状況の分析のための情報も集めません。</p>
@@ -44,7 +45,7 @@
 <p>本拡張機能は、利用者が登録して許可したサイトのページでだけ動き、ワンタイムパスワードの入力欄を探してコードを入力します。ページの内容を保存したり、送信したりすることはありません。フォームの送信も行いません。</p>
 
 <h2>6. 情報の削除</h2>
-<p>拡張機能の設定画面でアカウントを削除するか、本拡張機能を Chrome から削除すると、保存した情報は端末から削除されます。</p>
+<p>拡張機能の設定画面でアカウントを削除するか、本拡張機能を Chrome から削除すると、保存した情報は端末から削除されます。書き出したバックアップファイルは消えないので、不要になったら利用者が削除してください。</p>
 
 <h2>7. 利用上の注意</h2>
 <p>シークレットキーを端末に保存するため、2段階認証の安全性が下がる場合があります。共用の端末では使わないでください。利用先のサービスの規約に反しない範囲で使ってください。</p>
@@ -75,6 +76,7 @@
 
 <h2>2. Where it is stored</h2>
 <p>Everything you register is stored only in Chrome on your device (chrome.storage.local). Nothing is stored on the developer's servers or any other external server. The current tab's URL is not stored unless you save it as part of an account.</p>
+<p>When you export a backup with "Backup &amp; restore", the information you registered is saved on your device as a file encrypted with a password you choose. You decide where to keep that file. The Extension never sends it anywhere.</p>
 
 <h2>3. No data leaves your device</h2>
 <p>The Extension makes no network requests. Your information and one-time passwords are never sent, sold, or shared with the developer or any third party. No information is collected for advertising or analytics.</p>
@@ -86,7 +88,7 @@
 <p>The Extension runs only on pages of sites you register and allow. There it looks for the one-time password field and fills in the code. It never stores or sends page content, and it never submits forms.</p>
 
 <h2>6. Deleting your information</h2>
-<p>Deleting an account in the Extension's settings, or removing the Extension from Chrome, deletes the stored information from your device.</p>
+<p>Deleting an account in the Extension's settings, or removing the Extension from Chrome, deletes the stored information from your device. Backup files you exported are not deleted automatically; delete them yourself when you no longer need them.</p>
 
 <h2>7. Please note</h2>
 <p>Because secret keys are stored on your device, using the Extension may weaken the protection of two-step verification. Do not use it on shared computers, and use it only within the terms of the services you sign in to.</p>
