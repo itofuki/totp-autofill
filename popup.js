@@ -442,9 +442,10 @@ async function renderSettingsAccountList() {
 }
 
 document.getElementById("addAccountBtn").addEventListener("click", () => showAccountEditView(null));
-// ファイルを選ぶ画面を出すとポップアップは閉じてしまうので、バックアップは別のタブで開く
+// ファイルを選ぶ画面を出すとポップアップは閉じてしまうので、バックアップは別のタブ（オプションページ）で開く。
+// すでに開いていれば、そのタブに移る
 document.getElementById("backupBtn").addEventListener("click", () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL("backup.html") });
+  chrome.runtime.openOptionsPage();
   window.close();
 });
 document.getElementById("backFromSettingsBtn").addEventListener("click", showCodeView);

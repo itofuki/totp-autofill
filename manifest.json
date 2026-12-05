@@ -33,5 +33,9 @@
       "128": "icons/icon128.png"
     }
   },
+  "options_ui": {
+    "page": "backup.html",
+    "open_in_tab": true
+  },
   "short_name": "__MSG_brandName__"
 }
