@@ -56,9 +56,6 @@
   "copyTitle": {
     "message": "Click to copy the code"
   },
-  "qrTitle": {
-    "message": "Show QR code (add to your phone)"
-  },
   "copied": {
     "message": "Copied!"
   },

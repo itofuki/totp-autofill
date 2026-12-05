@@ -323,10 +323,19 @@ const handlers = {
   // バックアップの画面: 復元する前の確認（名前とサイトだけ返す）
   async PREVIEW_BACKUP(message) {
     const accounts = await decryptBackup(message.text, message.password);
-    const existing = await getAccounts();
-    const items = accounts.map(a => ({ name: a.name, host: new URL(a.targetUrl).hostname, duplicate: isDuplicate(existing, a) }));
-    const origins = [...new Set(accounts.filter(a => !isDuplicate(existing, a)).map(a => createOriginPermission(a.targetUrl)))];
-    return { ok: true, items, origins };
+    // 登録済みのものと、ファイルの中で前に出てきたものと同じものは「登録済み」にする（復元のときと同じ数え方）
+    const seen = await getAccounts();
+    const items = [];
+    const origins = new Set();
+    for (const a of accounts) {
+      const duplicate = isDuplicate(seen, a);
+      if (!duplicate) {
+        seen.push(a);
+        origins.add(createOriginPermission(a.targetUrl));
+      }
+      items.push({ name: a.name, host: new URL(a.targetUrl).hostname, duplicate });
+    }
+    return { ok: true, items, origins: [...origins] };
   },
 
   // バックアップの画面: 復元（登録済みのものは飛ばして、後ろに足す）

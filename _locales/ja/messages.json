@@ -56,9 +56,6 @@
   "copyTitle": {
     "message": "クリックしてコードをコピー"
   },
-  "qrTitle": {
-    "message": "QRコードを表示（スマホに登録）"
-  },
   "copied": {
     "message": "コピーしました！"
   },
