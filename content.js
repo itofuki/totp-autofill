@@ -74,11 +74,20 @@
   // そのしくみはページの読み込みの終わりごろに用意されることがあり、それより先に入れると気づかれない。
   // 読み込みが終わってから、入れたコードのままなら input イベントだけをもう一度送る。
   // 拡張機能が送信ボタンを押したりフォームを送信したりすることはない（進むかどうかはサイトのしくみ次第）
+  // ページが次へ移り始めたら（フォームの送信・ページの移動）、それ以降は送らない（遅い回線で二重に送信されないように）
   const NOTIFY_AGAIN_MS = [500, 2000];
+  let leaving = false;
+  const markLeaving = () => { leaving = true; };
+  document.addEventListener("submit", markLeaving, true);
+  window.addEventListener("pagehide", markLeaving);
+  // フォームの submit() で送られたときは submit イベントが出ないので、ページの移動（Navigation API）でも見る
+  if (window.navigation) window.navigation.addEventListener("navigate", markLeaving);
+
   function notifyAgainAfterLoad(input, code) {
     const again = () => {
       for (const ms of NOTIFY_AGAIN_MS) {
         setTimeout(() => {
+          if (leaving) return;
           if (input.isConnected && input.value === code && !input.readOnly && !input.disabled) {
             input.dispatchEvent(new Event("input", { bubbles: true }));
           }
@@ -100,7 +109,7 @@
   function scheduleRefresh(remaining) {
     if (refreshes >= MAX_REFRESHES) return;
     setTimeout(async () => {
-      if (!filledInput || !filledInput.isConnected || filledInput.value !== filledCode) return;
+      if (leaving || !filledInput || !filledInput.isConnected || filledInput.value !== filledCode) return;
       const totp = await getTotp();
       if (!totp || filledInput.value !== filledCode) return;
       refreshes++;
