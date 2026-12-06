@@ -70,6 +70,25 @@
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
+  // サイトによっては、コードが入ると自動で次へ進む（Moodle の多要素認証は、6 桁になったときの input イベントで送信する）。
+  // そのしくみはページの読み込みの終わりごろに用意されることがあり、それより先に入れると気づかれない。
+  // 読み込みが終わってから、入れたコードのままなら input イベントだけをもう一度送る。
+  // 拡張機能が送信ボタンを押したりフォームを送信したりすることはない（進むかどうかはサイトのしくみ次第）
+  const NOTIFY_AGAIN_MS = [500, 2000];
+  function notifyAgainAfterLoad(input, code) {
+    const again = () => {
+      for (const ms of NOTIFY_AGAIN_MS) {
+        setTimeout(() => {
+          if (input.isConnected && input.value === code && !input.readOnly && !input.disabled) {
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        }, ms);
+      }
+    };
+    if (document.readyState === "complete") again();
+    else window.addEventListener("load", again, { once: true });
+  }
+
   function stopWatching() {
     if (observer) observer.disconnect();
     observer = null;
@@ -113,6 +132,7 @@
       setValue(input, totp.code);
       filledInput = input;
       filledCode = totp.code;
+      notifyAgainAfterLoad(input, totp.code);
       scheduleRefresh(totp.remaining);
     } finally {
       busy = false;
