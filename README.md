@@ -79,6 +79,7 @@ totp_autofill_extension/
 - 編集画面のシークレットキーの下の「QRコードを表示（スマホに移す）」: スマホの認証アプリ（Google Authenticator など）に移すためのQRコードを表示。外側か × で閉じる。保存したキーが正しくないときは出さない
 - ほかのアカウントと同じページを自動入力するときは、URLの欄の下に「どちらのコードが入るか」を表示し、保存する前にも確認する
 - 削除するとき、変更を保存せずに戻るときは、画面の中で確認する
+- 入力の途中でポップアップが閉じても（ほかのタブを押したときなど）、開き直すと続きから入力できる。入力中の内容は `chrome.storage.session`（メモリの中だけ。ディスクには書かない）に置き、保存・削除・戻る・10 分たったとき・ブラウザを閉じたときに消す
 - 「バックアップと復元」: 別のタブで開く（下の「バックアップ」を参照）。拡張機能のオプションページでもあるので、ツールバーのアイコンを右クリック →「オプション」からも開ける
 
 ### バックアップ
@@ -132,6 +133,6 @@ totp_autofill_extension/
 - **Autofill**: on the registered page, the current code is filled in right away and refreshed each time it changes, as long as you have not edited it. The form is never submitted for you.
 - **Popup**: shows each account's code and the seconds left. Click a card (or Tab to it and press Enter) to copy the code. Click the pin at the right end of a card to keep it at the top. The QR button on the edit screen moves the key to an authenticator app on your phone. If two accounts fill the same page, the edit screen says which one is used.
 - **Backup**: "Backup & restore" in the account list saves all accounts to one file encrypted with your password (PBKDF2-SHA-256 + AES-GCM), and restores them on another computer. Accounts you already have are skipped.
-- **Privacy**: keys are stored only in `chrome.storage.local` on your device. The extension makes no network requests. Only the service worker reads the keys; content scripts receive just the current code for their page.
+- **Privacy**: keys are stored only in `chrome.storage.local` on your device (while you are typing in the add/edit form, the unsaved input is kept in memory in `chrome.storage.session` for up to 10 minutes so it survives the popup closing). The extension makes no network requests. Only the service worker reads the keys; content scripts receive just the current code for their page.
 - **Limits**: 6-digit, 30-second, SHA1 TOTP only; https pages only.
 - **Caution**: storing keys in the browser can weaken two-step verification. Do not use it on shared computers.

@@ -598,6 +598,71 @@ function formSnapshot() {
   return JSON.stringify([editNameIn.value, editSecretIn.value, editTargetUrlIn.value, editInputSelectorIn.value, editAutofillCheck.checked]);
 }
 
+// ---- 入力途中の内容 ----
+// ポップアップは、ページやほかのタブを押すと閉じてしまう（Chrome の仕様）。
+// キーや URL をほかのタブからコピーしに行っても続きから入れられるよう、入力中の内容を chrome.storage.session に残し、
+// 開き直したときに戻す。session はメモリの中だけ（ディスクに書かない・ブラウザを閉じると消える）で、
+// content script からは読めない。保存・削除・戻るで消し、DRAFT_TTL_MS を過ぎたものも使わない。
+
+const DRAFT_KEY = "editDraft";
+const DRAFT_TTL_MS = 10 * 60 * 1000;
+
+function saveDraft() {
+  if (accountEditView.hidden) return;
+  if (formSnapshot() === formBaseline) { clearDraft(); return; }
+  const draft = {
+    id: editAccountIdIn.value || null,
+    name: editNameIn.value,
+    secret: editSecretIn.value,
+    targetUrl: editTargetUrlIn.value,
+    inputSelector: editInputSelectorIn.value,
+    autofillEnabled: editAutofillCheck.checked,
+    savedAt: Date.now()
+  };
+  chrome.storage.session.set({ [DRAFT_KEY]: draft }).catch(() => {});
+}
+
+function clearDraft() {
+  chrome.storage.session.remove(DRAFT_KEY).catch(() => {});
+}
+
+for (const input of [editNameIn, editSecretIn, editTargetUrlIn, editInputSelectorIn]) {
+  input.addEventListener("input", saveDraft);
+}
+editAutofillCheck.addEventListener("change", saveDraft);
+
+/** 入力途中の内容があれば、その画面を開いて戻す。戻したら true */
+async function restoreDraft() {
+  let draft;
+  try {
+    draft = (await chrome.storage.session.get(DRAFT_KEY))[DRAFT_KEY];
+  } catch (_) {
+    return false;
+  }
+  if (!draft || typeof draft.savedAt !== "number" || Date.now() - draft.savedAt > DRAFT_TTL_MS) {
+    if (draft) clearDraft();
+    return false;
+  }
+  let account = null;
+  if (draft.id) {
+    let resp;
+    try { resp = await chrome.runtime.sendMessage({ type: "GET_ACCOUNTS" }); } catch (_) { resp = null; }
+    account = (resp?.accounts || []).find(a => a.id === draft.id) || null;
+    if (!account) { clearDraft(); return false; } // その間に消されたアカウント
+  }
+  showAccountEditView(account);
+  editNameIn.value = draft.name || "";
+  editSecretIn.value = draft.secret || "";
+  editTargetUrlIn.value = draft.targetUrl || "";
+  editInputSelectorIn.value = draft.inputSelector || "";
+  editAutofillCheck.checked = draft.autofillEnabled !== false;
+  advancedBox.open = editInputSelectorIn.value !== "";
+  // formBaseline は開いたときのまま（戻すときに「保存せずに戻りますか」を出すため）
+  checkUrlConflict();
+  toast(t("draftRestored"));
+  return true;
+}
+
 /** 保存の前に全部の欄を確かめる。問題があれば最初の欄に移って false */
 function checkAllFields() {
   let first = null;
@@ -700,6 +765,7 @@ editSaveBtn.addEventListener("click", async () => {
     });
 
     if (response && response.ok) {
+      clearDraft();
       showSettingsView();
       toast(t("saved"));
     } else {
@@ -726,6 +792,7 @@ editDeleteAccountBtn.addEventListener("click", async () => {
   try {
     const response = await chrome.runtime.sendMessage({ type: "DELETE_ACCOUNT", id: editAccountIdIn.value });
     if (response && response.ok) {
+      clearDraft();
       showSettingsView();
       toast(t("deleted"));
     } else {
@@ -749,6 +816,7 @@ document.getElementById("backFromEditBtn").addEventListener("click", async () =>
     });
     if (!leave) return;
   }
+  clearDraft();
   showSettingsView();
 });
 editQrBtn.addEventListener("click", () => showQrView(editAccountIdIn.value, editNameIn.value));
@@ -757,3 +825,4 @@ editQrBtn.addEventListener("click", () => showQrView(editAccountIdIn.value, edit
 
 setInterval(refreshCodes, 1000);
 showCodeView();
+restoreDraft();

@@ -355,5 +355,8 @@
   },
   "backupPasswordPlain": {
     "message": "パスワード"
+  },
+  "draftRestored": {
+    "message": "入力の途中から再開しました。"
   }
 }
