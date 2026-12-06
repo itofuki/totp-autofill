@@ -122,12 +122,17 @@ function showCodeView() {
   refreshCodes();
 }
 
-function showSettingsView() {
-  showView(settingsView);
-  // コード一覧の DOM は作り直す
+/** コード一覧のカードを捨てる（次に表示するときに作り直す） */
+function resetCodeList() {
   for (const id of Object.keys(cardState)) delete cardState[id];
   accountListEl.replaceChildren();
   accountListEl.dataset.order = "";
+}
+
+function showSettingsView() {
+  showView(settingsView);
+  // コード一覧の DOM は作り直す
+  resetCodeList();
   renderSettingsAccountList();
 }
 
@@ -629,6 +634,8 @@ function clearDraft() {
 for (const input of [editNameIn, editSecretIn, editTargetUrlIn, editInputSelectorIn]) {
   input.addEventListener("input", saveDraft);
 }
+// 欄で Enter を押したら保存
+submitOnEnter([editNameIn, editSecretIn, editTargetUrlIn, editInputSelectorIn], editSaveBtn);
 editAutofillCheck.addEventListener("change", saveDraft);
 
 /** 入力途中の内容があれば、その画面を開いて戻す。戻したら true */
@@ -766,7 +773,9 @@ editSaveBtn.addEventListener("click", async () => {
 
     if (response && response.ok) {
       clearDraft();
-      showSettingsView();
+      // 保存したら、いちばん上の画面（コードの一覧）に戻る。名前などが変わっていても出し直せるよう、カードは作り直す
+      resetCodeList();
+      showCodeView();
       toast(t("saved"));
     } else {
       showError(response?.error || t("saveError"));

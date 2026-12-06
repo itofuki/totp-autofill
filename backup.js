@@ -42,6 +42,10 @@ async function send(message) {
 
 // ---- バックアップを作る ----
 
+// パスワードの欄で Enter を押したら、書き出す・ファイルを開く
+submitOnEnter([exportPassword, exportPassword2], exportBtn);
+submitOnEnter([importPassword], openBtn);
+
 exportBtn.addEventListener("click", async () => {
   markInvalid(exportPassword, false);
   markInvalid(exportPassword2, false);

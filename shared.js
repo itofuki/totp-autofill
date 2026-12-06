@@ -13,6 +13,21 @@ const TOTP_DIGITS = 6;
 
 // ---- URL ----
 
+/**
+ * 入力欄で Enter を押したら、そのボタンを押す（保存・書き出し・ファイルを開くなど）。
+ * 日本語入力で変換を確定する Enter（isComposing / keyCode 229）では押さない
+ */
+function submitOnEnter(inputs, button) {
+  for (const input of inputs) {
+    input.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
+      if (e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+      e.preventDefault();
+      if (!button.disabled && !button.hidden) button.click();
+    });
+  }
+}
+
 function validateHttpsUrl(inputUrl) {
   let url;
   try { url = new URL(inputUrl); } catch (_) {
