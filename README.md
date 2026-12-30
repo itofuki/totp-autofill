@@ -25,6 +25,7 @@ totp_autofill_extension/
 ├─ backup.html / backup.js — バックアップと復元の画面（別のタブで開く）
 ├─ icons/             — 拡張機能のアイコン
 ├─ docs/              — プライバシーポリシーとテスト用ページ（GitHub Pages で公開。拡張機能のパッケージには入れない）
+├─ test/              — テスト（`node --test test/*.test.js`。拡張機能のパッケージには入れない）
 └─ README.md
 ```
 
